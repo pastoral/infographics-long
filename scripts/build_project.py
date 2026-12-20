@@ -31,8 +31,8 @@ FPS = 30
 # Look layer (STYLE_BIBLE §1): the editorial palette is light, so every shot gets a colourist grade and a static
 # slate vignette to land in Lum 106-165 / Sat 92-140 / vignette 0.93-1.01. Override per project with storyboard
 # "look": {"grade": "<css filter>", "vignette": 0.0-0.5}; a shot can opt out with "grade": false.
-GRADE = "brightness(0.84) saturate(1.45) contrast(1.06)"          # light editorial sets
-GRADE_DARK = "brightness(1.22) saturate(1.05) contrast(1.02)"     # dark sets: textured, data_center, vault, night
+GRADE = "brightness(0.94) saturate(1.45) contrast(1.12)"          # light editorial sets
+GRADE_DARK = "brightness(1.37) saturate(1.05) contrast(1.08)"     # dark sets: textured, data_center, vault, night
 DARK_SETS = {"textured", "data_center", "vault"}
 VIGNETTE = 0.1
 MOTION = 1.5   # multiplies every shot's creep delta (zoom and pan); storyboard "look": {"motion": x} or per shot "motion"
