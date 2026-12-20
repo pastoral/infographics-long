@@ -2,7 +2,7 @@
  *   IL.Sets.mount(parentEl, name, opts)  -> appends <svg class="il-set"> (full frame, slightly oversized for camera moves)
  *   names: office, trading_floor, living_room, bank_exterior, government, city_skyline, data_center, podium_hall,
  *          boardroom, street, factory_iso, textured, gradient, vault
- *   opts: palette overrides {wall, wall2, floor, floor2, sky, accent, dark, dark2}, seed, color (textured), night
+ *   opts: palette overrides {wall, wall2, floor, floor2, sky, accent, dark, dark2}, seed, color (textured), rays/rayX/rayY/glow (textured sun rays, gold|silver), night
  * Sets are drawn 2112x1188 (10 % bleed) centred, so 1.1x of headroom exists for creeps and whips without edges showing.
  */
 (function () {
@@ -144,20 +144,81 @@
       return s;
     },
     factory_iso(P) {
-      let s = R(0, 0, 2112, 1188, P.sky) + R(0, 700, 2112, 488, '#c9b48d');
+      // isometric factory: sawtooth-roof hall with glass, window band, roller door, gear sign, office block, striped
+      // chimneys with smoke (.smoke, animated by IL.Fx.ambient), tanks, yard and truck. Lineless, base + shadow tones.
+      const hall = P.hall || '#e9b04a', office = P.office || '#d9dde3', glass = '#9fd0ea', glassD = '#6fa9cc';
+      let s = R(0, 0, 2112, 1188, P.sky) + R(0, 690, 2112, 498, '#cbb48a');
+      s += `<polygon points="0,1060 2112,800 2112,930 0,1188" fill="#9a8e7c"/>` + `<polygon points="0,1118 2112,858 2112,872 0,1132" fill="#e8e1d2" opacity="0.7"/>`;
+      // geometry helpers: box faces; right face (w axis, up-right) point F; left face (d axis, down-right) point L; roof R
+      const poly = (pts, c, extra = '') => `<polygon points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="${c}" ${extra}/>`;
       const box = (x, y, w, d, h, c) => {
-        const top = `${x},${y} ${x + w},${y - w * 0.5} ${x + w + d},${y - w * 0.5 + d * 0.5} ${x + d},${y + d * 0.5}`;
-        const left = `${x},${y} ${x + d},${y + d * 0.5} ${x + d},${y + d * 0.5 + h} ${x},${y + h}`;
-        const right = `${x + d},${y + d * 0.5} ${x + w + d},${y - w * 0.5 + d * 0.5} ${x + w + d},${y - w * 0.5 + d * 0.5 + h} ${x + d},${y + d * 0.5 + h}`;
-        return `<polygon points="${top}" fill="${shade(c, 1.15)}"/><polygon points="${left}" fill="${c}"/><polygon points="${right}" fill="${shade(c, 0.8)}"/>`;
+        const F = (u, v) => [x + d + u, y + d * 0.5 - u * 0.5 + v], L = (q, v) => [x + q, y + q * 0.5 + v], Rf = (u, q) => [x + u + q, y - u * 0.5 + q * 0.5];
+        const out = poly([Rf(0, 0), Rf(w, 0), Rf(w, d), Rf(0, d)], shade(c, 1.12)) + poly([L(0, 0), L(d, 0), L(d, h), L(0, h)], shade(c, 0.8)) + poly([F(0, 0), F(w, 0), F(w, h), F(0, h)], c);
+        return { s: out, F, L, Rf, poly };
       };
-      s += box(500, 560, 420, 300, 260, '#e9b04a') + box(1100, 520, 360, 260, 200, '#d9dde3') + box(1420, 700, 220, 200, 140, '#4689b3');
-      s += R(780, 200, 60, 260, '#b7bcc3') + R(810, 200, 30, 260, '#9ea4ab') + [0, 1, 2, 3].map((k) => `<circle cx="810" cy="190" r="46" fill="#eef1f4" class="smoke" data-k="${k}"/>`).join('');
-      return s;
+      const cyl = (cx, top, r, h, c, stripes) => {
+        let o = R(cx - r, top, 2 * r, h, c) + R(cx, top, r, h, shade(c, 0.85)) + `<ellipse cx="${cx}" cy="${top + h}" rx="${r}" ry="${r * 0.5}" fill="${shade(c, 0.85)}"/>`;
+        if (stripes) for (let k = 0; k < 3; k++) o += R(cx - r, top + 14 + k * 56, 2 * r, 20, '#e52521') + R(cx, top + 14 + k * 56, r, 20, '#c21d1a');
+        return o + `<ellipse cx="${cx}" cy="${top}" rx="${r}" ry="${r * 0.5}" fill="${shade(c, 1.1)}"/><ellipse cx="${cx}" cy="${top}" rx="${r * 0.62}" ry="${r * 0.3}" fill="#4a5162"/>`;
+      };
+      // the buildings are drawn in a group scaled to fit the frame with the ground still full-bleed
+      s += `<g transform="translate(${P.facX ?? 252} ${P.facY ?? 27}) scale(${P.facS ?? 0.82})">`;
+      // storage tanks (back left)
+      s += cyl(300, 470, 70, 250, '#cfd6df') + cyl(450, 500, 56, 220, '#b9c3cf');
+      // chimneys behind the hall + smoke
+      s += cyl(820, 170, 34, 330, '#eef1f4', true) + cyl(980, 230, 28, 260, '#eef1f4', true);
+      for (const [cx, cy] of [[820, 160], [980, 222]]) for (let k = 0; k < 4; k++) s += `<circle cx="${cx}" cy="${cy}" r="${cx > 900 ? 34 : 42}" fill="#f4f6f8" class="smoke" data-k="${k}"/>`;
+      // main hall
+      const hx = 470, hy = 690, hw = 760, hd = 280, hh = 300, H = box(hx, hy, hw, hd, hh, hall);
+      s += H.s;
+      // sawtooth roof: 6 teeth, drawn back to front; glass faces the viewer
+      const n = 6, tw = hw / n, th = 70;
+      for (let k = n - 1; k >= 0; k--) {
+        const u0 = k * tw, u1 = (k + 1) * tw, up = (p) => [p[0], p[1] - th];
+        s += poly([H.Rf(u0, 0), H.Rf(u1, 0), H.Rf(u1, hd), H.Rf(u0, hd)].map((p) => p), shade(hall, 1.12));
+        s += poly([up(H.Rf(u0, 0)), up(H.Rf(u0, hd)), H.Rf(u1, hd), H.Rf(u1, 0)], shade(hall, 1.02));
+        s += poly([H.Rf(u0, 0), H.Rf(u0, hd), up(H.Rf(u0, hd)), up(H.Rf(u0, 0))], glass) + poly([H.Rf(u0, hd * 0.5), H.Rf(u0, hd), up(H.Rf(u0, hd)), up(H.Rf(u0, hd * 0.5))], glassD);
+      }
+      // front facade: window band, roller door, gear sign; left face: small door + vents
+      for (let k = 0; k < 9; k++) { const u = 30 + k * 82; s += poly([H.F(u, 40), H.F(u + 60, 40), H.F(u + 60, 100), H.F(u, 100)], glass) + poly([H.F(u + 30, 40), H.F(u + 60, 40), H.F(u + 60, 100), H.F(u + 30, 100)], glassD); }
+      s += poly([H.F(420, 150), H.F(620, 150), H.F(620, hh), H.F(420, hh)], '#7f8ba0');
+      for (let k = 0; k < 7; k++) s += poly([H.F(420, 160 + k * 20), H.F(620, 160 + k * 20), H.F(620, 168 + k * 20), H.F(420, 168 + k * 20)], '#6b768a');
+      s += poly([H.F(410, 132), H.F(630, 132), H.F(630, 148), H.F(410, 148)], '#e52521');
+      const g = H.F(220, 200), gx = g[0], gy = g[1];
+      s += `<g transform="translate(${gx.toFixed(0)} ${gy.toFixed(0)}) matrix(1,-0.5,0,1,0,0)">` +
+        Array.from({ length: 8 }, (_, i) => `<rect x="-11" y="-62" width="22" height="26" rx="4" fill="#ffffff" transform="rotate(${i * 45})"/>`).join('') +
+        `<circle r="44" fill="#ffffff"/><circle r="18" fill="${hall}"/></g>`;
+      for (let k = 0; k < 3; k++) s += poly([H.L(40 + k * 70, 60), H.L(90 + k * 70, 60), H.L(90 + k * 70, 90), H.L(40 + k * 70, 90)], shade(hall, 0.65));
+      s += poly([H.L(150, 170), H.L(210, 170), H.L(210, 300), H.L(150, 300)], '#5c6477');
+      // office block (front right)
+      const O = box(1320, 860, 330, 200, 330, office);
+      s += O.s;
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) { const u = 22 + c * 62, v = 30 + r * 72; s += poly([O.F(u, v), O.F(u + 44, v), O.F(u + 44, v + 44), O.F(u, v + 44)], c % 2 ? glassD : glass); }
+      for (let r = 0; r < 4; r++) s += poly([O.L(40, 30 + r * 72), O.L(160, 30 + r * 72), O.L(160, 74 + r * 72), O.L(40, 74 + r * 72)], shade(office, 0.6));
+      // truck at the loading door
+      const T = box(1230, 1000, 200, 90, 110, '#4689b3');
+      s += T.s + box(1190, 1060, 60, 90, 80, '#e52521').s;
+      return s + '</g>';
     },
     textured(P) {
       const c = P.color || '#2b2a9b', r = rng(P.seed || 2);
       let s = R(0, 0, 2112, 1188, c);
+      // sun-ray glow: 20 light wedges radiating from (P.rayX, P.rayY) (default centre), fading out with distance, plus a
+      // soft core glow; the wedge group (.rays) turns slowly via IL.Fx.ambient. P.rays === false turns it off.
+      if (P.rays !== false) {
+        const cx = P.rayX ?? 1056, cy = P.rayY ?? 594, gid = 'ilr' + (++GID), cid = 'ilc' + (++GID), n = 20, Rr = 1700;
+        // glow metal: gold or silver, picked at random but seeded by the shot's colour + seed (repeatable renders);
+        // force one with P.glow = 'gold' | 'silver'
+        const GLOW = { gold: ['#ffd66b', '#f5a623', '#fff1c2'], silver: ['#e9eef5', '#b8c2cf', '#ffffff'] };
+        const pick = P.glow || ((parseInt(c.slice(1), 16) + (P.seed || 2) * 7919) % 2 ? 'gold' : 'silver');
+        const [g1, g2, g0] = GLOW[pick] || GLOW.gold;
+        s += `<defs><radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${Rr}"><stop offset="0" stop-color="${g1}" stop-opacity="0.5"/><stop offset="0.55" stop-color="${g2}" stop-opacity="0.16"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></radialGradient>` +
+          `<radialGradient id="${cid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="620"><stop offset="0" stop-color="${g0}" stop-opacity="0.8"/><stop offset="0.45" stop-color="${g1}" stop-opacity="0.35"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></radialGradient></defs>`;
+        let w = '';
+        for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * Math.PI, a1 = a0 + Math.PI / n;
+          w += `<path d="M${cx} ${cy} L${(cx + Math.cos(a0) * Rr).toFixed(0)} ${(cy + Math.sin(a0) * Rr).toFixed(0)} L${(cx + Math.cos(a1) * Rr).toFixed(0)} ${(cy + Math.sin(a1) * Rr).toFixed(0)} Z"/>`; }
+        s += `<g class="rays" data-cx="${cx}" data-cy="${cy}" fill="url(#${gid})">${w}</g>` + `<circle cx="${cx}" cy="${cy}" r="620" fill="url(#${cid})"/>`;
+      }
       // brush streaks drift sideways (class amb + data-vx px/s, animated by IL.Fx.ambient) so the backdrop never holds
       for (let i = 0; i < 30; i++) { const vx = (i % 2 ? 1 : -1) * (35 + r() * 70);
         s += R(r() * 2300 - 300, r() * 1188, 160 + r() * 520, 30 + r() * 26, shade(c, 0.84 + r() * 0.08), 20, `class="amb" data-vx="${vx.toFixed(1)}"`); }

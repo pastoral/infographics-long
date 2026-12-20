@@ -64,6 +64,10 @@
         const vx = (+el.dataset.vx || 0) * 1.5, vy = (+el.dataset.vy || 0) * 1.5;
         tl.fromTo('#' + el.id, { x: 0, y: 0 }, { x: vx * dur, y: vy * dur, duration: dur, ease: 'none', immediateRender: true }, 0);
       });
+      document.querySelectorAll(root + ' .rays').forEach((el, i) => {
+        el.id = el.id || `${base}-rays${i}`;
+        tl.fromTo('#' + el.id, { rotation: 0, svgOrigin: `${el.dataset.cx} ${el.dataset.cy}` }, { rotation: 5 * dur, svgOrigin: `${el.dataset.cx} ${el.dataset.cy}`, duration: dur, ease: 'none', immediateRender: true }, 0);
+      });
       document.querySelectorAll(root + ' .smoke').forEach((el, i) => {
         el.id = el.id || `${base}-smoke${i}`;
         const k = +el.dataset.k || 0, P = 2.4;

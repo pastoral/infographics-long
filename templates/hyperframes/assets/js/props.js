@@ -2,7 +2,7 @@
  *   IL.Props.mount(parentEl, id, name, {x, y, size=200, rot=0, color, text, flip})  -> absolute div centred on x,y
  *   names: money_stack, cash_pile, bill, coin, bond, phone, laptop, monitor_chart, document, bank, padlock, sign,
  *          server_rack, house, factory, globe, shield, calendar, clock, arrow_up, arrow_down, percent, dollar, warning,
- *          briefcase, gavel, cart, flag, gas_pump, battery, chip, price_tag, pylon, fab, scanner, hospital_bed, cloud, lightning, piggy, fire, plug, car, question, check, cross
+ *          briefcase, gavel, cart, flag, gas_pump, battery, chip, price_tag, pylon, fab, scanner, med_cross, hospital_bed, cloud, lightning, piggy, fire, plug, car, question, check, cross
  *   IL.Props.pop(tl, id, t, {scale0=0.2, dur=0.32})   back.out pop-in
  *   IL.Props.float(tl, id, t0, t1, amp=10)            bob + slight sway
  */
@@ -25,7 +25,19 @@
     price_tag: (o) => `<path d="M30 40 L140 40 L190 100 L140 160 L30 160 Q16 160 16 146 L16 54 Q16 40 30 40 Z" fill="${o.color || '#f5a623'}"/><path d="M140 40 L190 100 L140 160 Z" fill="${sh(o.color || '#f5a623', 0.85)}"/><circle cx="150" cy="100" r="9" fill="#fff"/><text x="80" y="114" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="${(o.text || '$799').length > 5 ? 30 : 40}" fill="#21243c">${o.text || '$799'}</text>`,
     pylon: (o) => `<path d="M100 14 L60 186 L76 186 L100 76 L124 186 L140 186 Z" fill="${o.color || '#5c6477'}"/><rect x="40" y="52" width="120" height="10" rx="3" fill="${o.color || '#5c6477'}"/><rect x="54" y="92" width="92" height="9" rx="3" fill="${o.color || '#5c6477'}"/><path d="M84 130 L116 130 L110 150 L90 150 Z" fill="${sh(o.color || '#5c6477', 0.8)}"/><circle cx="44" cy="66" r="6" fill="#9aa3b5"/><circle cx="156" cy="66" r="6" fill="#9aa3b5"/>`,
     fab: (o) => `<rect x="10" y="90" width="180" height="96" rx="6" fill="${o.color || '#e6ebf1'}"/><rect x="110" y="90" width="80" height="96" fill="${sh(o.color || '#e6ebf1', 0.88)}"/><path d="M40 90 Q70 40 100 90 Z" fill="#cfd8e3"/><path d="M110 90 Q140 52 170 90 Z" fill="#bcc7d4"/><rect x="24" y="112" width="70" height="14" rx="4" fill="#4689b3"/><rect x="24" y="136" width="70" height="14" rx="4" fill="#4689b3"/><rect x="126" y="116" width="48" height="58" rx="4" fill="#7f8ba0"/><rect x="146" y="30" width="16" height="60" fill="#9aa3b5"/>`,
-    scanner: (o) => `<rect x="20" y="150" width="160" height="26" rx="8" fill="#cfd8e3"/><circle cx="100" cy="96" r="76" fill="${o.color || '#e6ebf1'}"/><circle cx="100" cy="96" r="44" fill="#4a5162"/><rect x="40" y="128" width="120" height="18" rx="6" fill="#ffffff"/><rect x="150" y="30" width="44" height="34" rx="5" fill="#21243c"/><text x="172" y="53" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="12" fill="${o.screen || '#e52521'}">${o.text || 'ERROR'}</text>`,
+    // CT scanner, side-front: ring gantry with a blue band and dark bore, patient table sliding into the bore,
+    // red status light, console screen with a warning triangle (o.ok: true shows a green tick instead)
+    scanner: (o) => `<ellipse cx="104" cy="186" rx="98" ry="10" fill="#000" opacity="0.12"/>` +
+      `<rect x="50" y="140" width="68" height="44" rx="8" fill="#c9d2de"/><rect x="84" y="140" width="34" height="44" rx="8" fill="#b3bfcd"/>` +
+      `<circle cx="84" cy="88" r="72" fill="${o.color || '#eef2f6'}"/><path d="M84 16 A72 72 0 0 1 84 160 A60 60 0 0 0 84 16 Z" fill="#d5dde7"/>` +
+      `<circle cx="84" cy="88" r="56" fill="${o.band || '#5e9fc4'}"/><circle cx="84" cy="88" r="46" fill="#dfe6ee"/><circle cx="84" cy="88" r="36" fill="#2f3646"/>` +
+      `<circle cx="84" cy="22" r="6" fill="#e52521"/>` +
+      `<rect x="150" y="126" width="22" height="58" rx="5" fill="#b3bfcd"/>` +
+      `<rect x="72" y="108" width="128" height="18" rx="7" fill="#ffffff"/><rect x="96" y="101" width="96" height="10" rx="5" fill="#8fc2e0"/><rect x="72" y="122" width="128" height="6" rx="3" fill="#d5dde7"/>` +
+      `<rect x="160" y="18" width="4" height="40" fill="#9aa3b5"/><rect x="140" y="0" width="56" height="40" rx="6" fill="#21243c"/>` +
+      (o.ok ? `<path d="M154 20 L164 30 L182 10" fill="none" stroke="#3ddc84" stroke-width="6" stroke-linecap="round"/>`
+            : `<path d="M168 7 L184 33 L152 33 Z" fill="#e52521"/><rect x="166" y="15" width="4" height="10" fill="#fff"/><rect x="166" y="27" width="4" height="4" fill="#fff"/>`),
+    med_cross: (o) => `<circle cx="100" cy="100" r="92" fill="${o.color || '#ffffff'}"/><rect x="78" y="40" width="44" height="120" rx="8" fill="#e52521"/><rect x="40" y="78" width="120" height="44" rx="8" fill="#e52521"/>`,
     hospital_bed: (o) => `<rect x="14" y="96" width="172" height="34" rx="8" fill="#e6ebf1"/><rect x="20" y="82" width="56" height="20" rx="8" fill="#ffffff"/><rect x="70" y="86" width="116" height="16" rx="6" fill="${o.color || '#8fc2e0'}"/><rect x="10" y="60" width="10" height="110" rx="4" fill="#9aa3b5"/><rect x="180" y="80" width="10" height="90" rx="4" fill="#9aa3b5"/><circle cx="40" cy="176" r="10" fill="#5c6477"/><circle cx="160" cy="176" r="10" fill="#5c6477"/>`,
     sign: (o) => `<rect x="10" y="60" width="180" height="80" rx="12" fill="#e52521"/><rect x="18" y="68" width="164" height="64" rx="8" fill="#ffffff"/><text x="100" y="112" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="${(o.text || 'CLOSED').length > 7 ? 22 : 30}" fill="#e52521">${o.text || 'CLOSED'}</text>`,
     server_rack: () => { let s = `<rect x="40" y="10" width="120" height="180" rx="8" fill="#4a5162"/>`; for (let i = 0; i < 6; i++) s += `<rect x="50" y="${20 + i * 28}" width="100" height="22" rx="3" fill="#5c6477"/><circle class="led" cx="62" cy="${31 + i * 28}" r="4" fill="${i % 2 ? '#3ddc84' : '#29a5dc'}"/>`; return s; },
