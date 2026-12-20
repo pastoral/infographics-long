@@ -5,7 +5,7 @@ usage:  python -I scripts/qa_long.py <video.mp4> <outdir> [--sb storyboard.json]
 Measures against the telemetry targets in SKILL.md and writes <outdir>/report.md (+ sheet_NNN.jpg contact sheets, one
 per 30 s, 6x4 thumbnails with timecodes for a viewer agent):
   specs (1920x1080, 30 fps), loudness (-14 LUFS, <= -1 dBTP), cuts/min (detected + planned from storyboard, per chapter),
-  held-frame % (0.85-1.7), Lum median (106-165), Sat median (92-140), vignette ratio (0.93-1.01), WPM (hook 175-210,
+  held-frame % (0.85-1.7), Lum median (106-175), Sat median (92-140), vignette ratio (0.93-1.01), WPM (hook 175-210,
   body 166-183), black frames, frozen spans >= 12 f.
 Lum = mean of the 8-bit luma (PIL "L"), Sat = mean HSV saturation (0-255) - the same definitions used to measure the
 reference episodes. Held = a frame whose mean abs difference to the previous frame at 480x270 is below HELD_T.
@@ -97,7 +97,7 @@ def main():
     R.append(f"{'PASS' if held <= 1.7 else ('WARN' if held < 4 else 'FAIL')} held (frozen) frames {held:.2f} % (target <= 1.7; reference 0.85-1.7)")
     R.append(f"INFO motion energy (median per-frame change) {motion:.2f}; YouTube reference ~3.8 incl. codec noise. Under 0.15 = "
              f"calm: add pans, gestures, prop motion; see out/qa/motion_by_shot.txt")
-    R.append(f"{'PASS' if 106 <= lum <= 165 else 'FAIL'} Lum median {lum:.0f} (106-165)   {'PASS' if 92 <= sat <= 140 else 'FAIL'} Sat median {sat:.0f} (92-140)")
+    R.append(f"{'PASS' if 106 <= lum <= 175 else 'FAIL'} Lum median {lum:.0f} (106-175; user look is +12 % over the 106-165 references)   {'PASS' if 92 <= sat <= 140 else 'FAIL'} Sat median {sat:.0f} (92-140)")
     R.append(f"{'PASS' if 0.93 <= vig <= 1.01 else 'WARN'} vignette ratio {vig:.2f} (0.93-1.01; dark set corners lower it)")
     R.append(f"INFO detected scene changes {cuts} = {cuts / max(mins, 1e-6):.1f}/min (colour-histogram jumps; same-set punch-ins are not detected; the planned count below includes them)")
     frozen, run_s = [], None

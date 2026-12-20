@@ -1,7 +1,7 @@
 """0-token look check on stills (HyperFrames snapshots or any PNG/JPG folder) before rendering.
 
 usage:  python -I scripts/look_check.py <dir_or_files...> [--sheet out.jpg]
-Prints per still: Lum (106-165), Sat (92-140), vignette ratio (0.93-1.01), dark-ink % (pixels with luma < 20: lineless
+Prints per still: Lum (106-175), Sat (92-140), vignette ratio (0.93-1.01), dark-ink % (pixels with luma < 20: lineless
 frames stay low, < 6 %), and a PASS/FAIL flag. --sheet writes a <=4-frame-wide contact sheet (<= 1200 px) for a viewer.
 Typical loop:  npx hyperframes snapshot --at 2,8,15,30   ->   python -I <skill>/scripts/look_check.py .hyperframes/artifacts/snapshots/<id>
 """
@@ -36,7 +36,7 @@ def main():
     print(f"{'still':<34} {'Lum':>5} {'Sat':>5} {'vig':>5} {'ink%':>5}  flag")
     for f in files:
         l, s, v, k = metrics(f)
-        bad = [n for n, ok in (("lum", 106 <= l <= 165), ("sat", 92 <= s <= 140), ("vig", 0.9 <= v <= 1.05), ("ink", k < 6)) if not ok]
+        bad = [n for n, ok in (("lum", 106 <= l <= 175), ("sat", 92 <= s <= 140), ("vig", 0.9 <= v <= 1.05), ("ink", k < 6)) if not ok]
         print(f"{os.path.basename(f)[:34]:<34} {l:5.0f} {s:5.0f} {v:5.2f} {k:5.1f}  {'PASS' if not bad else 'CHECK ' + ','.join(bad)}")
     print("Per-still flags are hints (an abstract dark scene may sit outside range); the per-chapter medians in qa_long.py decide.")
     if sheet and files:
