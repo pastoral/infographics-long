@@ -55,6 +55,8 @@ Need a set or prop the library lacks? Add it to `sets.js`/`props.js` in the **sk
 - Look: every shot is graded (light sets dimmed + saturated, dark sets lifted) and a faint vignette sits above the
   shots, so the raw editorial palette lands in the Lum/Sat targets. Override with top-level
   `"look": {"grade": "<css filter>", "grade_dark": "...", "vignette": 0.1}`, or per shot `"grade": false | "<filter>"`.
+- `kind`: `"map"` or `"action"` turns the textured sun-ray glow off for that shot (also automatic in chapters with
+  `pace: "action"`). Glows belong to explainer/icon beats, never to maps or action beats. `setOpts.rays: true` forces it on.
 - `js` runs inside the shot's script with `tl` (timeline, local seconds) and `cam` (camera layer element); `$S` is replaced
   by the shot id, `$T0` by its start time. Use `fromTo` / `tl.set` only (seek-safe).
 

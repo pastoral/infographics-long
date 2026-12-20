@@ -35,6 +35,7 @@ GRADE = "brightness(0.94) saturate(1.45) contrast(1.12)"          # light editor
 GRADE_DARK = "brightness(1.37) saturate(1.05) contrast(1.08)"     # dark sets: textured, data_center, vault, night
 DARK_SETS = {"textured", "data_center", "vault"}
 VIGNETTE = 0.1
+NO_GLOW_KINDS = {"map", "action"}
 MOTION = 1.5   # multiplies every shot's creep delta (zoom and pan); storyboard "look": {"motion": x} or per shot "motion"
 
 
@@ -90,6 +91,9 @@ def shot_html(shot, prev_whip_out, words, palette):
         body.append(f'<img class="il-plate" src="{E(shot["plate"])}" style="position:absolute;left:-96px;top:-54px;width:2112px;height:1188px;object-fit:cover" alt="">')
     else:
         opts = dict(palette.get("set", {}))
+        # no sun-ray glow on map or action shots ("kind": "map" | "action", or any shot in a chapter with pace "action")
+        if shot.get("kind") in NO_GLOW_KINDS or shot.get("_pace") == "action":
+            opts["rays"] = False
         opts.update(shot.get("setOpts", {}))
         js.append(f"IL.Sets.mount(cam, {js_val(shot.get('set', 'gradient'))}, {js_val(opts)});")
     # Flow cutouts with pose swaps: [{id, src, x, y, w, swaps:[{t, src}]}]
@@ -433,6 +437,7 @@ def main():
     global MOTION
     MOTION = sb.get("look", {}).get("motion", MOTION)
     for s in shots:
+        s["_pace"] = next((c.get("pace") for c in sb.get("chapters", []) if c["start"] <= s["t0"] < c["end"]), None)
         if rng and (s["t1"] <= rng[0] or s["t0"] >= rng[1]):
             continue
         with open(os.path.join(proj, "compositions", f"{s['id']}.html"), "w", encoding="utf-8") as f:
