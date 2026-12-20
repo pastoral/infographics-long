@@ -212,12 +212,13 @@
         const GLOW = { gold: ['#ffd66b', '#f5a623', '#fff1c2'], silver: ['#e9eef5', '#b8c2cf', '#ffffff'] };
         const pick = P.glow || ((parseInt(c.slice(1), 16) + (P.seed || 2) * 7919) % 2 ? 'gold' : 'silver');
         const [g1, g2, g0] = GLOW[pick] || GLOW.gold;
-        s += `<defs><radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${Rr}"><stop offset="0" stop-color="${g1}" stop-opacity="0.5"/><stop offset="0.55" stop-color="${g2}" stop-opacity="0.16"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></radialGradient>` +
-          `<radialGradient id="${cid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="620"><stop offset="0" stop-color="${g0}" stop-opacity="0.8"/><stop offset="0.45" stop-color="${g1}" stop-opacity="0.35"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></radialGradient></defs>`;
+        s += `<defs><radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${Rr}"><stop offset="0" stop-color="${g1}" stop-opacity="0.3"/><stop offset="0.5" stop-color="${g2}" stop-opacity="0.08"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></radialGradient>` +
+          `<radialGradient id="${cid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="820"><stop offset="0" stop-color="${g0}" stop-opacity="0.5"/><stop offset="0.35" stop-color="${g1}" stop-opacity="0.22"/><stop offset="1" stop-color="${g2}" stop-opacity="0"/></radialGradient><filter id="${gid}b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${P.raySoft ?? 26}"/></filter></defs>`;
         let w = '';
         for (let i = 0; i < n; i++) { const a0 = (i / n) * 2 * Math.PI, a1 = a0 + Math.PI / n;
           w += `<path d="M${cx} ${cy} L${(cx + Math.cos(a0) * Rr).toFixed(0)} ${(cy + Math.sin(a0) * Rr).toFixed(0)} L${(cx + Math.cos(a1) * Rr).toFixed(0)} ${(cy + Math.sin(a1) * Rr).toFixed(0)} Z"/>`; }
-        s += `<g class="rays" data-cx="${cx}" data-cy="${cy}" fill="url(#${gid})">${w}</g>` + `<circle cx="${cx}" cy="${cy}" r="620" fill="url(#${cid})"/>`;
+        // soft glow: blurred wedges (P.raySoft = blur px, default 26) under a wide, gentle core
+        s += `<g filter="url(#${gid}b)"><g class="rays" data-cx="${cx}" data-cy="${cy}" fill="url(#${gid})">${w}</g></g>` + `<circle cx="${cx}" cy="${cy}" r="820" fill="url(#${cid})"/>`;
       }
       // brush streaks drift sideways (class amb + data-vx px/s, animated by IL.Fx.ambient) so the backdrop never holds
       for (let i = 0; i < 30; i++) { const vx = (i % 2 ? 1 : -1) * (35 + r() * 70);
