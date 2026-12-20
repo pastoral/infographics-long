@@ -4,7 +4,7 @@
  *          server_rack, house, factory, globe, shield, calendar, clock, arrow_up, arrow_down, percent, dollar, warning,
  *          briefcase, gavel, cart, flag, gas_pump, battery, chip, price_tag, pylon, fab, scanner, hospital_bed, cloud, lightning, piggy, fire, plug, car, question, check, cross
  *   IL.Props.pop(tl, id, t, {scale0=0.2, dur=0.32})   back.out pop-in
- *   IL.Props.float(tl, id, t0, t1, amp=10)            gentle bob
+ *   IL.Props.float(tl, id, t0, t1, amp=10)            bob + slight sway
  */
 (function () {
   const IL = (window.IL = window.IL || {});
@@ -71,7 +71,7 @@
   }
   function float(tl, id, t0, t1, amp = 10) {
     let t = t0, up = true; while (t < t1) { const d = Math.min(1.2, t1 - t);
-      tl.fromTo('#' + id, { y: up ? 0 : -amp }, { y: up ? -amp : 0, duration: d, ease: 'sine.inOut', immediateRender: false }, t); t += 1.2; up = !up; }
+      tl.fromTo('#' + id, { y: up ? 0 : -amp, rotation: up ? -2.5 : 2.5 }, { y: up ? -amp : 0, rotation: up ? 2.5 : -2.5, duration: d, ease: 'sine.inOut', immediateRender: false }, t); t += 1.2; up = !up; }
   }
   IL.Props = { mount, pop, float, names: Object.keys(P) };
 })();

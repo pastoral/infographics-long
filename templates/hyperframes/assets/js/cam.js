@@ -61,7 +61,7 @@
       const base = root.replace(/^#/, '');
       document.querySelectorAll(root + ' .amb').forEach((el, i) => {
         el.id = el.id || `${base}-amb${i}`;
-        const vx = +el.dataset.vx || 0, vy = +el.dataset.vy || 0;
+        const vx = (+el.dataset.vx || 0) * 1.5, vy = (+el.dataset.vy || 0) * 1.5;
         tl.fromTo('#' + el.id, { x: 0, y: 0 }, { x: vx * dur, y: vy * dur, duration: dur, ease: 'none', immediateRender: true }, 0);
       });
       document.querySelectorAll(root + ' .smoke').forEach((el, i) => {

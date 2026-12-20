@@ -227,8 +227,8 @@
     const per = 1.6; let t = t0, up = true;
     while (t < t1) {
       const d = Math.min(per, t1 - t);
-      tl.fromTo(body, { scaleY: up ? 1 : 1.012, transformOrigin: '50% 100%' }, { scaleY: up ? 1.012 : 1, duration: d, ease: 'sine.inOut', immediateRender: false }, t);
-      tl.fromTo(head, { rotation: up ? -1 : 1, svgOrigin: '200 250' }, { rotation: up ? 1 : -1, svgOrigin: '200 250', duration: d, ease: 'sine.inOut', immediateRender: false }, t);
+      tl.fromTo(body, { scaleY: up ? 1 : 1.018, transformOrigin: '50% 100%' }, { scaleY: up ? 1.018 : 1, duration: d, ease: 'sine.inOut', immediateRender: false }, t);
+      tl.fromTo(head, { rotation: up ? -2.2 : 2.2, svgOrigin: '200 250' }, { rotation: up ? 2.2 : -2.2, svgOrigin: '200 250', duration: d, ease: 'sine.inOut', immediateRender: false }, t);
       t += per; up = !up;
     }
   }

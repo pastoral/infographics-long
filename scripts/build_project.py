@@ -35,6 +35,7 @@ GRADE = "brightness(0.84) saturate(1.45) contrast(1.06)"          # light editor
 GRADE_DARK = "brightness(1.22) saturate(1.05) contrast(1.02)"     # dark sets: textured, data_center, vault, night
 DARK_SETS = {"textured", "data_center", "vault"}
 VIGNETTE = 0.1
+MOTION = 1.5   # multiplies every shot's creep delta (zoom and pan); storyboard "look": {"motion": x} or per shot "motion"
 
 
 def shot_grade(s):
@@ -125,7 +126,7 @@ def shot_html(shot, prev_whip_out, words, palette):
         if "pop" in p:
             js.append(f"IL.Props.pop(tl, '{pid}', {loc(p['pop'])});")
         if p.get("float", True):  # props bob by default (no dead air); "float": false pins one
-            js.append(f"IL.Props.float(tl, '{pid}', {loc(p.get('pop', t0)) + 0.35}, {r3(dur)}, {p.get('amp', 14)});")
+            js.append(f"IL.Props.float(tl, '{pid}', {loc(p.get('pop', t0)) + 0.35}, {r3(dur)}, {p.get('amp', 18)});")
         if p.get("pulse"):
             js.append(f"IL.Fx.pulse(tl, '#{pid}', {loc(p.get('pop', t0)) + 0.35}, {r3(dur)});")
     # chart / baked video
@@ -149,6 +150,8 @@ def shot_html(shot, prev_whip_out, words, palette):
     # camera
     cam = shot.get("cam", {})
     frm, to = cam.get("from", {"s": 1.0}), cam.get("to", {"s": 1.08, "x": -30})
+    m = shot.get("motion", MOTION)  # creep amplitude multiplier: the references never sit still
+    to = {k: round(frm.get(k, 1.0 if k == "s" else 0) + (to.get(k, 1.0 if k == "s" else 0) - frm.get(k, 1.0 if k == "s" else 0)) * m, 4) for k in set(frm) | set(to)}
     js.append(f"IL.Cam.creep(tl, '#{sid}-cam', 0, {r3(dur)}, {js_val(frm)}, {js_val(to)});")
     for pu in shot.get("punches", []):
         tgt = dict(pu.get("to", {}))
@@ -427,6 +430,8 @@ def main():
     global GRADE, GRADE_DARK
     GRADE = sb.get("look", {}).get("grade", GRADE)
     GRADE_DARK = sb.get("look", {}).get("grade_dark", GRADE_DARK)
+    global MOTION
+    MOTION = sb.get("look", {}).get("motion", MOTION)
     for s in shots:
         if rng and (s["t1"] <= rng[0] or s["t0"] >= rng[1]):
             continue
