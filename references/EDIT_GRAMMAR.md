@@ -52,3 +52,20 @@ before its word starts. Pills appear on the noun they name; numbers finish count
 - At most one big overlay (slam, bubble, chart, stamp) at a time; pills may coexist with one.
 - Pills persist for the scene they describe and clear on the next place/time change.
 - FACT SOURCE bar: on while the cited claim is spoken and its visual is on screen (2-6 s), then off.
+
+## Literal staging (pilot audit lessons)
+The first pilot scored 6.4/10 mainly because lines were *illustrated*, not *acted out*. Before writing a shot, underline
+the concrete nouns and verbs of its narration line; the frame must show them happening.
+- "a hospital can't fix a broken scanner" → scanner prop with ERROR screen + bed + doctor shrugging, not a generic monitor.
+- "prices double overnight" → price tag $799 pops, then a red $1,598 tag slams in with a shake, not just an arrow.
+- "power knocked out to chip factories" → fab buildings + pylon + spark + lights-off veil + GRID FAILURE stamp, not
+  a server aisle (wrong object = wrong metaphor).
+- "a car needs more than a thousand chips" → a burst of 12-60 chips around the car while the number counts up.
+- "goes silent" → lights-off veil (a z-index 4 dark div faded in on the word) + CLOSED sign.
+Rules: no "backdrop + one icon" shot longer than 2 s (add a second action, a counter or a punch-in); every abstract
+noun gets a prop from `IL.Props.names` or a new library prop; reuse a callback object later (the chip, the pylon).
+Read `out/qa/motion_by_shot.txt`: any shot under 0.08 median motion needs a pan, a gesture or a moving prop.
+
+## Pitfalls
+- On Windows always open project JSON with `encoding="utf-8"` (a bare `open()` turns "×" into "Ã—").
+- Custom `html` layers: `z-index:4` sits above the set and props but under cards (5-6); `7` covers everything.
