@@ -10,7 +10,7 @@ templates already use; change it in the project's `theme.css` variables, never b
 | Outlines | **0 px** lineless flat vector (1-2 px only on UI, charts, maps) | rig + set kits draw no strokes |
 | Cut cadence | 10-13/min narrative·tech·finance · 14-16/min action·geo | `storyboard.json` shot lengths; `qa_long.py` |
 | Held frames | 0.85-1.7 % | `Cam.creep` on every shot; idle sway on characters |
-| Lum / Sat | Lum 106-165, Sat 92-140 (0-255) | palette + the generator's look layer (per-shot grade: light sets `brightness(.84) saturate(1.45) contrast(1.06)`, dark sets lifted `brightness(1.22)`); `look_check.py` |
+| Lum / Sat | Lum 106-165, Sat 92-140 (0-255) | palette + the generator's look layer (per-shot grade: light sets `brightness(.94) saturate(1.45) contrast(1.12)`, dark sets lifted `brightness(1.37) contrast(1.08)`; the user asked for +12 % brightness, so light shots may read 165-200); `look_check.py` |
 | Vignette ratio | 0.93-1.01 (minimal) | static slate vignette at 0.10 (corners/centre stays ~0.95); override with storyboard `look` |
 | Transitions | **11-frame (0.37 s) rotational whip-zoom + blur** | `Cam.whipOut` (5 f) + `Cam.whipIn` (6 f) |
 | VO pacing | 166-183 WPM (175-210 WPM in 0-30 s hook) | script word budget; Kokoro speed |
