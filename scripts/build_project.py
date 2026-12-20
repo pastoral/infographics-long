@@ -12,7 +12,7 @@ Writes:
 --range a b  only writes shots that overlap [a, b) seconds and sets the root duration to b (for pilots/look checks).
 
 Design rules encoded here (see references/STYLE_BIBLE.md §4 and EDIT_GRAMMAR.md):
-- every shot = .whip > .shake > .cam layers; the cam ALWAYS creeps (default push 1.00 -> 1.04 if no cam given)
+- every shot = .whip > .shake > .cam layers; the cam ALWAYS creeps (default push 1.00 -> 1.08 + 30 px drift if no cam given); sets carry ambient motion
 - whipIn on a shot auto-adds whipOut on the previous shot (5 f out + 6 f in = 11 f = 0.37 s)
 - slams and stamps add a 4-frame shake to the shot under them
 - captions sit at bottom 106 px while a FACT SOURCE item is visible, 58 px otherwise
@@ -124,8 +124,8 @@ def shot_html(shot, prev_whip_out, words, palette):
         js.append(f"IL.Props.mount(cam, '{pid}', {js_val(p['name'])}, {js_val(o)});")
         if "pop" in p:
             js.append(f"IL.Props.pop(tl, '{pid}', {loc(p['pop'])});")
-        if p.get("float"):
-            js.append(f"IL.Props.float(tl, '{pid}', {loc(p.get('pop', t0)) + 0.35}, {r3(dur)}, {p.get('amp', 10)});")
+        if p.get("float", True):  # props bob by default (no dead air); "float": false pins one
+            js.append(f"IL.Props.float(tl, '{pid}', {loc(p.get('pop', t0)) + 0.35}, {r3(dur)}, {p.get('amp', 14)});")
         if p.get("pulse"):
             js.append(f"IL.Fx.pulse(tl, '#{pid}', {loc(p.get('pop', t0)) + 0.35}, {r3(dur)});")
     # chart / baked video
@@ -148,7 +148,7 @@ def shot_html(shot, prev_whip_out, words, palette):
         body.append(shot["html"])
     # camera
     cam = shot.get("cam", {})
-    frm, to = cam.get("from", {"s": 1.0}), cam.get("to", {"s": 1.04})
+    frm, to = cam.get("from", {"s": 1.0}), cam.get("to", {"s": 1.08, "x": -30})
     js.append(f"IL.Cam.creep(tl, '#{sid}-cam', 0, {r3(dur)}, {js_val(frm)}, {js_val(to)});")
     for pu in shot.get("punches", []):
         tgt = dict(pu.get("to", {}))
@@ -163,8 +163,8 @@ def shot_html(shot, prev_whip_out, words, palette):
         js.append(f"IL.Cam.whipOut(tl, '#{sid}-whip', {r3(dur)});")
     for st in shot.get("shakes", []):
         js.append(f"IL.Cam.shake(tl, '#{sid}-shake', {loc(st)});")
-    if shot.get("leds", True):
-        js.append(f"IL.Fx.blinkLeds(tl, '#{sid}-cam', 0, {r3(dur)});")
+    if shot.get("ambient", True):  # set drift, smoke, LEDs
+        js.append(f"IL.Fx.ambient(tl, '#{sid}-cam', {r3(dur)});")
     if shot.get("js"):
         js.append(shot["js"].replace("$S", sid).replace("$T0", str(t0)))
     js.append(f"tl.set({{}}, {{}}, {r3(dur)});")

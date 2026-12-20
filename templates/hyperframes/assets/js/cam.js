@@ -9,6 +9,7 @@
  *   IL.Cam.pushThrough(tl, camSel, t0, dur, px, py)                scale-through into an object (8-12 f)
  *   IL.Fx.count(tl, sel, t0, dur, from, to, {prefix, suffix, decimals, commas})   number counts up (seek-safe onUpdate)
  *   IL.Fx.pulse(tl, sel, t0, t1, period=0.8, s=1.06)               breathing scale for icons
+ *   IL.Fx.ambient(tl, rootSel, dur)                                 set drift (.amb), smoke (.smoke), LEDs; every shot
  *   IL.Fx.blinkLeds(tl, rootSel, t0, t1)                           blinking LEDs (class .led) in sets/props
  */
 (function () {
@@ -53,9 +54,33 @@
       let t = t0, up = true; while (t < t1) { const d = Math.min(period, t1 - t);
         tl.fromTo(sel, { scale: up ? 1 : s }, { scale: up ? s : 1, duration: d, ease: 'sine.inOut', immediateRender: false }, t); t += period; up = !up; }
     },
+    // continuous set motion: .amb drift (data-vx/vy px/s), .smoke puffs rise and fade, .led blink. Called for every shot.
+    // HyperFrames re-instantiates a composition's DOM after its script runs, so tweens must target id SELECTORS,
+    // never element objects: every animated element gets an id here first.
+    ambient(tl, root, dur) {
+      const base = root.replace(/^#/, '');
+      document.querySelectorAll(root + ' .amb').forEach((el, i) => {
+        el.id = el.id || `${base}-amb${i}`;
+        const vx = +el.dataset.vx || 0, vy = +el.dataset.vy || 0;
+        tl.fromTo('#' + el.id, { x: 0, y: 0 }, { x: vx * dur, y: vy * dur, duration: dur, ease: 'none', immediateRender: true }, 0);
+      });
+      document.querySelectorAll(root + ' .smoke').forEach((el, i) => {
+        el.id = el.id || `${base}-smoke${i}`;
+        const k = +el.dataset.k || 0, P = 2.4;
+        for (let t = -k * P / 4; t < dur; t += P) {
+          tl.fromTo('#' + el.id, { x: 0, y: 0, scale: 0.5, opacity: 0.95, transformOrigin: '50% 50%' },
+            { x: 70, y: -230, scale: 1.9, opacity: 0, duration: P, ease: 'none', immediateRender: t <= 0 }, Math.max(0, t));
+        }
+      });
+      Fx.blinkLeds(tl, root, 0, dur);
+    },
     blinkLeds(tl, root, t0, t1) {
-      const leds = document.querySelectorAll(root + ' .led'); let i = 0;
-      leds.forEach((l) => { let t = t0 + (i++ % 7) * 0.13; let on = false; while (t < t1) { tl.set(l, { attr: { opacity: on ? 1 : 0.25 } }, t); on = !on; t += 0.4 + ((i * 7) % 5) * 0.11; } });
+      const base = root.replace(/^#/, '');
+      document.querySelectorAll(root + ' .led').forEach((l, i) => {
+        l.id = l.id || `${base}-led${i}`;
+        let t = t0 + (i % 7) * 0.13, on = false;
+        while (t < t1) { tl.set('#' + l.id, { attr: { opacity: on ? 1 : 0.25 } }, t); on = !on; t += 0.4 + ((i * 7) % 5) * 0.11; }
+      });
     },
   };
   IL.Cam = Cam; IL.Fx = Fx;

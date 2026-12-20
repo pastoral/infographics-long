@@ -152,18 +152,22 @@
         return `<polygon points="${top}" fill="${shade(c, 1.15)}"/><polygon points="${left}" fill="${c}"/><polygon points="${right}" fill="${shade(c, 0.8)}"/>`;
       };
       s += box(500, 560, 420, 300, 260, '#e9b04a') + box(1100, 520, 360, 260, 200, '#d9dde3') + box(1420, 700, 220, 200, 140, '#4689b3');
-      s += R(780, 200, 60, 260, '#b7bcc3') + R(810, 200, 30, 260, '#9ea4ab') + `<circle cx="810" cy="170" r="50" fill="#eef1f4" class="smoke"/>`;
+      s += R(780, 200, 60, 260, '#b7bcc3') + R(810, 200, 30, 260, '#9ea4ab') + [0, 1, 2, 3].map((k) => `<circle cx="810" cy="190" r="46" fill="#eef1f4" class="smoke" data-k="${k}"/>`).join('');
       return s;
     },
     textured(P) {
       const c = P.color || '#2b2a9b', r = rng(P.seed || 2);
       let s = R(0, 0, 2112, 1188, c);
-      for (let i = 0; i < 26; i++) s += R(r() * 2000 - 100, r() * 1188, 160 + r() * 520, 30 + r() * 26, shade(c, 0.9 + r() * 0.06), 20);
+      // brush streaks drift sideways (class amb + data-vx px/s, animated by IL.Fx.ambient) so the backdrop never holds
+      for (let i = 0; i < 30; i++) { const vx = (i % 2 ? 1 : -1) * (35 + r() * 70);
+        s += R(r() * 2300 - 300, r() * 1188, 160 + r() * 520, 30 + r() * 26, shade(c, 0.84 + r() * 0.08), 20, `class="amb" data-vx="${vx.toFixed(1)}"`); }
       return s;
     },
     gradient(P) {
       const gid = 'ilg' + (++GID);
-      return `<defs><radialGradient id="${gid}" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${P.c1 || '#e4f0f5'}"/><stop offset="1" stop-color="${P.c2 || '#8fbad0'}"/></radialGradient></defs>` + R(0, 0, 2112, 1188, `url(#${gid})`);
+      return `<defs><radialGradient id="${gid}" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${P.c1 || '#e4f0f5'}"/><stop offset="1" stop-color="${P.c2 || '#8fbad0'}"/></radialGradient></defs>` + R(0, 0, 2112, 1188, `url(#${gid})`)
+        + Array.from({ length: 8 }, (_, i) => { const r = rng((P.seed || 3) + i); const rad = 70 + r() * 150;
+          return `<circle cx="${(r() * 2112).toFixed(0)}" cy="${(r() * 1188).toFixed(0)}" r="${rad.toFixed(0)}" fill="#ffffff" opacity="${(0.14 + r() * 0.12).toFixed(2)}" class="amb" data-vx="${((i % 2 ? 1 : -1) * (25 + r() * 45)).toFixed(1)}" data-vy="${(-10 - r() * 25).toFixed(1)}"/>`; }).join('');
     },
     vault(P) {
       let s = R(0, 0, 2112, 1188, '#f2a97a') + R(0, 900, 2112, 288, '#e07a5a');
@@ -175,6 +179,9 @@
 
   function mount(parent, name, opts = {}) {
     const p = typeof parent === 'string' ? document.querySelector(parent) : parent;
+    // idempotent: HyperFrames may run a scene script more than once; a second set would hide under the first and
+    // receive all the new tweens (ambient drift would animate an invisible copy)
+    p.querySelectorAll(':scope > svg.il-set').forEach((e) => e.remove());
     const P = Object.assign({}, D, opts);
     const svg = `<svg class="il-set" viewBox="0 0 2112 1188" width="2112" height="1188" style="position:absolute;left:${-BX}px;top:${-BY}px">${(SETS[name] || SETS.gradient)(P)}</svg>`;
     p.insertAdjacentHTML('afterbegin', svg);   // always the bottom layer: static html, cards and cutouts sit above it

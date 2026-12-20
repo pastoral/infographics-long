@@ -54,6 +54,7 @@
   };
   function mount(parent, id, name, o = {}) {
     const p = typeof parent === 'string' ? document.querySelector(parent) : parent;
+    document.querySelectorAll('#' + id).forEach((e) => e.remove()); // idempotent: HyperFrames may run a scene script twice
     const size = o.size || 200, el = document.createElement('div');
     el.id = id; el.className = 'il-prop';
     el.style.cssText = `position:absolute;left:${(o.x ?? 960) - size / 2}px;top:${(o.y ?? 540) - size / 2}px;width:${size}px;height:${size}px;`;

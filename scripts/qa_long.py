@@ -19,7 +19,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 W, H = 480, 270
-HELD_T = 0.15        # calibrated on the reference episodes (see references/STYLE_BIBLE.md §1)
+FPS_Q = 30
+HELD_T = 0.02        # frozen frame in a CLEAN render (HyperFrames output has ~0 codec noise)
+HELD_T_YT = 0.15     # the same test on a YouTube-encoded reference (its codec noise floor is 0.2-0.5); used with --reference
+# Reference B (30 fps YouTube copy): held 1.0 % at 0.15, median per-frame motion 3.8 (includes codec noise).
 CUT_T = 0.28         # 1 - colour-histogram intersection that counts as a cut; calibrated on a reference episode (~11-12/min)
 
 
@@ -88,9 +91,12 @@ def main():
     hda = np.array(hd)
     cut_idx = [k for k in range(len(hda)) if hda[k] > CUT_T and hda[k] >= hda[max(0, k - 3):k + 4].max()]
     cuts = len(cut_idx)
-    held = (d < HELD_T).mean() * 100 if len(d) else 0
+    held = (d < (HELD_T_YT if "--reference" in sys.argv else HELD_T)).mean() * 100 if len(d) else 0
+    motion = float(np.median(d)) if len(d) else 0
     lum, sat, vig = float(np.median(lums)), float(np.median(sats)), float(np.median(vigs))
-    R.append(f"{'PASS' if 0.85 <= held <= 1.7 else ('WARN' if held < 4 else 'FAIL')} held frames {held:.2f} % (target 0.85-1.7)")
+    R.append(f"{'PASS' if held <= 1.7 else ('WARN' if held < 4 else 'FAIL')} held (frozen) frames {held:.2f} % (target <= 1.7; reference 0.85-1.7)")
+    R.append(f"INFO motion energy (median per-frame change) {motion:.2f}; YouTube reference ~3.8 incl. codec noise. Under 0.15 = "
+             f"calm: add pans, gestures, prop motion; see out/qa/motion_by_shot.txt")
     R.append(f"{'PASS' if 106 <= lum <= 165 else 'FAIL'} Lum median {lum:.0f} (106-165)   {'PASS' if 92 <= sat <= 140 else 'FAIL'} Sat median {sat:.0f} (92-140)")
     R.append(f"{'PASS' if 0.93 <= vig <= 1.01 else 'WARN'} vignette ratio {vig:.2f} (0.93-1.01; dark set corners lower it)")
     R.append(f"INFO detected scene changes {cuts} = {cuts / max(mins, 1e-6):.1f}/min (colour-histogram jumps; same-set punch-ins are not detected; the planned count below includes them)")
@@ -132,6 +138,15 @@ def main():
             S.paste(im, (x, y)); dr.rectangle([x, y, x + 64, y + 14], fill="black"); dr.text((x + 3, y + 2), f"{int(t // 60)}:{t % 60:05.2f}", fill="yellow")
         S.save(os.path.join(out, f"sheet_{s0 // 24:03d}.jpg"), quality=82)
     np.savez(os.path.join(out, "perframe.npz"), diff=d, hd=hda, lum=np.array(lums), sat=np.array(sats))
+    if sbp and len(d):  # per-shot motion so the fix list can name the calm shots
+        st = float(arg("--start") or 0)
+        rows = []
+        for sh in json.load(open(sbp, encoding="utf-8")).get("shots", []):
+            a, b = int((sh["t0"] - st) * FPS_Q), int((sh["t1"] - st) * FPS_Q)
+            seg = d[max(0, a):max(0, b)]
+            if len(seg):
+                rows.append(f"{sh['id']:<8} {sh.get('set', 'plate'):<14} median {np.median(seg):6.3f}  frozen {100 * (seg < HELD_T).mean():5.1f} %")
+        open(os.path.join(out, "motion_by_shot.txt"), "w", encoding="utf-8").write("\n".join(rows) + "\n")
     txt = "\n".join(R) + "\n"
     open(os.path.join(out, "report.md"), "w", encoding="utf-8").write(txt)
     print(txt)

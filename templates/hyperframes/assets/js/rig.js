@@ -160,6 +160,7 @@
 
   function mount(parent, id, opts = {}) {
     const p = typeof parent === 'string' ? document.querySelector(parent) : parent;
+    document.querySelectorAll('#' + id).forEach((e) => e.remove()); // idempotent: HyperFrames may run a scene script twice
     const c = Object.assign({}, PRESETS[opts.preset || 'executive'] || PRESETS.executive, opts);
     const h = c.h || 760, w = h * 0.4; // h = full svg box; feet at 0.898 h
     const x = c.x ?? 960, y = c.y ?? 960;
