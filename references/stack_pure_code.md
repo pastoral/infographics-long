@@ -96,7 +96,7 @@ edit the JSON and rebuild.
 ## 5. Charts and hero clips
 ```bash
 python -I <skill>/scripts/render_charts.py charts.json         # [{"id","comp","props"}] -> assets/charts/<id>.mp4
-node <skill>/scripts/bake_hero.mjs globe1 globe 4 '{"bg":"#a3c6d6"}'   # -> assets/hero/globe1.mp4 (GPU Chrome window opens)
+node <skill>/scripts/bake_hero.mjs globe1 globe 4 '{"bg":"#a3c6d6"}'   # -> assets/hero/globe1.mp4 (headless, no window)
 ```
 Card charts are 1260x709; full charts 1920x1080 on a textured solid (`"bg"`). Hero clips: 3-6 s, hook climax / Act-2
 mechanism / Act-4 climax only, in the episode palette (no neon void unless the episode is space/cyber).

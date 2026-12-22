@@ -3,7 +3,7 @@
 Measured on two 15-22 min reference episodes (study only) and set by the user. Every value here is a default the
 templates already use; change it in the project's `theme.css` variables, never by hand in a scene.
 
-**Brand core (same in every video):** flat illustrated look, captions, watermark, source bar, type family.
+**Brand core (same in every video):** flat illustrated look (lineless, or inked with the Inked Cutouts stack: `stack_cutouts.md` §1), captions, watermark, source bar, type family.
 **Changes every video:** palette, lead transition, emphasis style and accent, which overlays appear, pace, music, ending
 (`VARIETY_ENGINE.md`). Overlays in §4 are a toolbox: use the few a story needs, not all of them.
 
@@ -11,7 +11,7 @@ templates already use; change it in the project's `theme.css` variables, never b
 | Metric | Target | How it is held |
 |---|---|---|
 | Resolution / fps | 1920x1080 @ 30 fps | `index.html` root, render `--fps 30` |
-| Outlines | **0 px** lineless flat vector (1-2 px only on UI, charts, maps) | rig + set kits draw no strokes |
+| Outlines | **0 px** lineless flat vector (1-2 px only on UI, charts, maps); inked finish: thin `#2b2633` line on everything | rig + set kits draw no strokes; `ink_css()` adds them to sets |
 | Cut cadence | 10-13/min narrative·tech·finance · 14-16/min action·geo | `storyboard.json` shot lengths; `qa_long.py` |
 | Held frames | 0.85-1.7 % | `Cam.creep` on every shot; idle sway on characters |
 | Lum / Sat | Lum 106-165, Sat 92-140 (0-255) | palette + the generator's look layer (per-shot grade: light sets `brightness(.94) saturate(1.45) contrast(1.12)`, dark sets lifted `brightness(1.37) contrast(1.08)`; the user asked for +12 % brightness, so light shots may read 165-200); `look_check.py` |
@@ -84,7 +84,9 @@ tones vary across the cast (`#f0c4a0` … `#8d5a3b`); 2-tone shading = base + on
     card (radius 18, soft shadow) over a dimmed scene or full-bleed on an abstract backdrop.
 12. **Bottom-left watermark (always on):** compact translucent dark pill `rgba(22,20,47,0.72)` at `left:28px;
     bottom:26px`, 34 px `#29a5dc` icon square with the channel's initial, channel name 16 px 700 white. The user's own
-    channel only.
+    channel only. With a logo, use the channel's own image: storyboard `"watermark": {"img", "h", "left", "bottom"}`.
+13. **Word-synced caption (optional, for a shot with little in it):** one big phrase slams in on its word, creeps while it holds and lifts out
+    (`KIN()` in `templates/cutout/scenekit.py`). It replaces the slam for that moment, never joins it.
 
 ## 5. Composition rules (from the references)
 - **Visual metaphors act out the line**: "cutting the branch they sit on", "pulling the plug", padlocked door,

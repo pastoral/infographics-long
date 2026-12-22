@@ -13,7 +13,7 @@ myth-shatter hook, the whip-zoom, the red slam and the thesis card are options h
 6. **Educational description.** Every description lists its sources and says "educational" 2-3 times in natural sentences
    (more reads as keyword stuffing).
 7. **No fixed order.** Never run the same hook, word slams and closing card in the same order as an earlier video.
-8. **Brand core stays.** Flat illustrated look, captions, watermark and legible source bar stay the same so viewers know the
+8. **Brand core stays.** Flat illustrated look (lineless or inked), captions, watermark and legible source bar stay the same so viewers know the
    channel. Everything else is up for change.
 
 ## 2. The menus
@@ -56,6 +56,7 @@ Starting points, not templates. Mix categories when the subject does.
 - **Emphasis:** set `look.emphasis` and `look.accent` in `storyboard.json`. At most 1 word slam per 45 s. `none` is a real choice.
 - **Transitions:** set `look.transition` and mark a shot with `"transIn": true`. Use the lead style for most, at most 2 others.
 - **Pace:** cut rates in EDIT_GRAMMAR are for energetic videos. Calm chapters use `"pace": "calm"` (5-9 cuts/min).
+- **Scene code:** `templates/cutout/` holds tools and a few places (hospital, home, shop, factory). Recolour and redraw them; do not replay the last video's scenes.
 - **Cast:** new characters, jobs, places and names. No recurring guide unless the user asks for a series.
 - **Music:** change `storyboard.music` (tempo, key, progression) so two videos do not share a bed.
 - **Script voice:** change the opening sentence type, sentence rhythm and chapter-ending lines. Ban stock phrases such as
