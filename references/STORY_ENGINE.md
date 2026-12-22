@@ -1,21 +1,27 @@
 # Story Engine — infographic-long (9-12 min)
 
-The backbone is the 3-beat myth-shatter hook + 4-act retention blueprint (taken from the infographics-explainer skill's
-storytelling), scaled to 9-12 min, with two Act-1 delivery modes learned from the reference episodes.
+**Read `VARIETY_ENGINE.md` first.** It decides the angle, hook, structure and ending of each video. This file holds craft
+that works with any of them. §2-§4 describe the original format (`myth_shatter` or `aftermath_montage` + `four_act`): use them
+only when the checker says that format is free and it is the best fit, never by habit.
 Output of this phase: `SCRIPT.md` (sources table, outline, beat sheet, full narration) — approved by the user before
 any voice or asset work.
 
 ## 1. Topic pitching (when the user asks for ideas)
-Pitch **5 high-CTR topics**. For each give:
+Pitch **5 topics** from at least 3 categories, each with a different hook, structure and title style. For each give:
 - **Title** (<= 60 chars): a consequence or verdict, not a subject. Pattern bank: "What If X Happened Tomorrow",
   "X Is Screwed", "Why X Is Quietly Collapsing", "The Day X Stopped", "If X Hits N%…", "X Made a Fatal Mistake".
-- **Thumbnail idea:** one face with one strong emotion + one object + 1-3 words (`BANKRUPT`, `8%`, `GAME OVER`).
-- **3-beat hook** (threat slam / conventional wisdom / twist) in three lines.
-- **Why it clicks:** stakes for the viewer's money, country, job, or safety, and a real number that sounds impossible.
-Prefer topics with a measurable mechanism (rates, debt, energy, chips, food, population), a clear villain or mistake,
-and a scenario that can be dramatised with a person.
+- **Our angle:** what we claim that most coverage does not.
+- **Thumbnail idea:** any style on the thumbnail menu.
+- **Hook** (named from the menu) in three lines, plus the structure and ending.
+- **Why it clicks:** what the viewer wants to know or recognises, and one checked fact that surprises.
+Prefer topics with a mechanism we can show and a person, place or object to follow. Not every story needs a villain or a threat.
 
-## 2. The hook — 0:00-0:35 (175-210 WPM, ~95-110 words)
+## 2. The hook
+**Any hook must:** show a concrete picture in the first 3 s, raise one clear question by 0:20, and match what the video delivers.
+Length 10-45 s, at the speed the subject needs. Never greet, never say "in this video", never ask to subscribe.
+Write 3 openings of different types, then keep the best.
+
+**Original format only (`myth_shatter`, 0:00-0:35, 175-210 WPM, ~95-110 words):**
 | Time | Beat | Visual |
 |---|---|---|
 | 0-4 s | **Threat slam**: 4-8 word thesis | red kinetic word slam + shake; or a cold-open "aftermath" image |
@@ -30,7 +36,12 @@ Two ways to open beat 1, pick by topic:
   they forgot to build") + 2-3 shock numbers + a worst-case image ("the entire continent goes dark").
 Never say "in this video", never greet, never ask to subscribe in the hook.
 
-## 3. Four-act blueprint (9-12 min; times for a 10:30 cut)
+## 3. Structure
+**Any structure must:** change something every chapter (what we know, who has the advantage, or how it feels), put the strongest
+evidence after the middle, and answer the hook's question. Build the chapter list from the chosen structure's logic, and give
+chapters uneven lengths where the story asks for it. The table below is for `four_act` only.
+
+**`four_act` blueprint (times for a 10:30 cut):**
 | Part | Time | Job | Must contain |
 |---|---|---|---|
 | Hook | 0:00-0:35 | stakes + gap | slam, consequence vignettes, chapter card |
@@ -43,7 +54,7 @@ Never say "in this video", never greet, never ask to subscribe in the hook.
 Scale proportionally for 9 or 12 min. **Chapters:** split the script into 8-10 chapters of 60-90 s; each chapter is
 one render range and gets a title for the YouTube description timestamps.
 
-## 4. Act-1 delivery modes
+## 4. Two delivery modes for `four_act`
 **A. What-if countdown** (scenario: "If yields hit 8%", "If the grid failed for a week")
 - Introduce one **named fictional POV character** with a job inside the system (trader, city finance director, nurse,
   farmer) with a name/role pill. Add 1-2 secondary characters later (a retired teacher, a CEO) to widen the scale.
@@ -56,7 +67,7 @@ one render range and gets a title for the YouTube description timestamps.
 - Recurring stand-in characters (the regulator, the founder, the CEO of a rival) carry the argument with speech bubbles.
 
 ## 5. Retention devices (plan them in the beat sheet)
-- **Pattern interrupt every 45-60 s:** a whip-zoom into a new scene family, a quote bubble, a Remotion chart, a number
+- **A change every 45-90 s** (calm videos up to 120 s): a whip-zoom into a new scene family, a quote bubble, a Remotion chart, a number
   slam, a map, or a palette shift. Never two minutes of the same backdrop.
 - **Open loops:** at the end of each chapter, tease the next ("…and that was the good news.", "By Friday, it got worse.").
 - **Concreteness:** a specific time, place and number every 20-30 s; round numbers only for scale words.
@@ -73,5 +84,5 @@ one render range and gets a title for the YouTube description timestamps.
   domain is what the FACT SOURCE bar shows.
 
 ## 7. Beat sheet format (in SCRIPT.md, one row per beat)
-`ch | t_start | beat (hook/act/interrupt) | narration (exact) | visual (shot family + metaphor) | overlay (pill/slam/bubble/chart/source) | sfx`
+`ch | t_start | beat (its job in the chosen structure) | narration (exact) | visual (shot family + metaphor) | overlay (pill/slam/bubble/chart/source) | sfx`
 The user approves the outline + beat sheet first, then the full narration.

@@ -8,7 +8,8 @@ per 30 s, 6x4 thumbnails with timecodes for a viewer agent):
   held-frame % (0.85-1.7), Lum median (106-175), Sat median (92-140), vignette ratio (0.93-1.01), WPM (hook 175-210,
   body 166-183), black frames, frozen spans >= 12 f.
 Lum = mean of the 8-bit luma (PIL "L"), Sat = mean HSV saturation (0-255) - the same definitions used to measure the
-reference episodes. Held = a frame whose mean abs difference to the previous frame at 480x270 is below HELD_T.
+reference episodes. Calm videos: chapter pace "calm" (5-9 cuts/min) and top-level "voice_pace": "calm" (135-180 / 140-170 WPM).
+Held = a frame whose mean abs difference to the previous frame at 480x270 is below HELD_T.
 """
 import json
 import os
@@ -119,15 +120,17 @@ def main():
         for ch in sb.get("chapters", [{"id": "all", "start": 0, "end": sb.get("duration", shots[-1]["t1"]), "pace": "narrative"}]):
             k = sum(1 for t in cut_t if ch["start"] <= t < ch["end"])
             rate = k / max(1e-6, (ch["end"] - ch["start"]) / 60)
-            lo, hi = {"hook": (16, 24), "action": (14, 16), "geo": (14, 16), "climax": (8, 10), "outro": (18, 24)}.get(ch.get("pace", "narrative"), (10, 13))
+            lo, hi = {"calm": (5, 9), "hook": (16, 24), "action": (14, 16), "geo": (14, 16), "climax": (8, 10), "outro": (18, 24)}.get(ch.get("pace", "narrative"), (10, 13))
             R.append(f"  {'PASS' if lo <= rate <= hi + 1 else 'FAIL'} {ch['id']:<6} {ch.get('pace', 'narrative'):<9} {rate:5.1f}/min (target {lo}-{hi})")
     wp = arg("--words")
     if wp and os.path.exists(wp):
         ws = json.load(open(wp, encoding="utf-8"))
         end = ws[-1]["e"]
         wpm = lambda a, b: sum(1 for w in ws if a <= w["s"] < b) / max(1e-6, (min(b, end) - a) / 60)
+        calm = bool(sbp and os.path.exists(sbp) and json.load(open(sbp, encoding="utf-8")).get("voice_pace") == "calm")
+        (h0, h1), (b0, b1) = ((135, 180), (140, 170)) if calm else ((175, 210), (166, 183))
         h, bdy = wpm(0, min(30, end)), (wpm(30, end) if end > 40 else float("nan"))
-        R.append(f"\n{'PASS' if 175 <= h <= 210 else 'FAIL'} hook WPM {h:.0f} (175-210)   {'PASS' if (end <= 40 or 166 <= bdy <= 183) else 'FAIL'} body WPM {bdy:.0f} (166-183)")
+        R.append(f"\n{'PASS' if h0 <= h <= h1 else 'FAIL'} hook WPM {h:.0f} ({h0}-{h1})   {'PASS' if (end <= 40 or b0 <= bdy <= b1) else 'FAIL'} body WPM {bdy:.0f} ({b0}-{b1})")
     # contact sheets: 6x4 thumbs (one per 5 s) = 2 min per sheet
     keys = sorted(sheet_frames)
     for s0 in range(0, len(keys), 24):

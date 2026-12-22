@@ -41,5 +41,5 @@ Flood-fill with a fixed range keeps white shirts/eyes opaque (no halo). Use `--m
   "cam": { "from": { "s": 1.0 }, "to": { "s": 1.05, "x": -40 } } }
 ```
 Plates are drawn 2112x1188 (10 % bleed) so camera creeps never show an edge. Cutouts breathe automatically (subtle pulse);
-add punch-ins and whips exactly as in Stack 1. Mix freely: a plate background with rig characters is fine when the
+add punch-ins and transitions exactly as in Stack 1. Mix freely: a plate background with rig characters is fine when the
 palettes match.

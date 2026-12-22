@@ -1,0 +1,123 @@
+{
+  "_note": "Single source of truth for the variety menus. scripts/variety_check.py reads it. Add entries freely; never rename a key that is already in the video log.",
+  "categories": {
+    "ai_tech": "AI, Software & Consumer Tech",
+    "finance": "Finance, Macroeconomics & Real Estate",
+    "geopolitics": "Geopolitics, War & National Security",
+    "history": "History, Evolution & Economic Geography",
+    "psychology": "Psychology & Modern Relationships",
+    "social_issues": "Social Issues"
+  },
+  "hook": {
+    "myth_shatter": "State the comfortable belief, break it with one sourced fact, open the gap. Only when a real, widespread myth exists.",
+    "aftermath_montage": "Open inside the end state: 4-6 concrete consequences in present tense, then go back to where it began.",
+    "ordinary_object": "Start on one everyday object (a receipt, a charger, a wedding ring) and reveal the huge system behind it.",
+    "single_decision": "One person must decide something in the next minute. Show the options, cut away before the choice.",
+    "impossible_number": "Show one number that sounds wrong, let it sit, then prove the scale with something physical.",
+    "viewer_test": "Give the viewer a quick choice or guess they can play along with; the answer frames the video.",
+    "cold_scene": "Drop into a real, dated scene mid-action with no explanation; the question is what is going on here.",
+    "contradiction": "Put two true facts side by side that should not both be true. The video explains how they are.",
+    "found_document": "Open on a real document, memo, map or contract and point at the one line that matters.",
+    "countdown_clock": "A real deadline or process is already running; the video races it.",
+    "wrong_suspect": "Everyone blames X. Lay out the case against X, then let one piece of evidence clear it.",
+    "small_mistake": "A tiny, almost funny error, followed by the chain it set off.",
+    "two_places": "Same day, two places or people, opposite outcomes. What separates them is the subject.",
+    "confession": "The narrator admits what they used to believe or got wrong while researching, then shows what changed it. Must be true of the user.",
+    "quiet_question": "One plain, human question asked over a calm image. No slam, no speed. Best for psychology and reflection.",
+    "map_reveal": "A map or diagram that looks ordinary until one layer is switched on."
+  },
+  "structure": {
+    "four_act": "Make it real, hidden mechanism, escalation, reflection. The original format; now just one option.",
+    "investigation": "A question, then leads, a false lead, the evidence, and a verdict. Clues are shown before they are explained.",
+    "countdown_days": "Day/hour stamps push a scenario forward; each step is worse or stranger than the last.",
+    "rise_and_fall": "Ambition, breakthrough, the hidden crack, collapse, what is left.",
+    "two_sides_debate": "The strongest case for A, the strongest case for B, then where the narrator lands and why.",
+    "reverse_chronology": "Start at the outcome and step backwards, cause by cause, to the first domino.",
+    "follow_the_money": "Track one unit (a dollar, a chip, a barrel) through every hand it passes; each stop is a chapter.",
+    "zoom_levels": "One person, one street, one city, one country, the world, or the same path inward.",
+    "parallel_lives": "Two people or places told in alternating chapters that meet at the end.",
+    "myth_ladder": "3-5 beliefs, each more convincing than the last, each tested with evidence.",
+    "how_to_break_it": "Explain a system by asking how it could fail; every weak point is a chapter.",
+    "chess_match": "Players, goals, move, counter-move. Each chapter is one move from one side's point of view.",
+    "experiment": "A question, the set-up, what people predicted, what happened, what it does not prove.",
+    "timeline_jumps": "3-4 separate eras that rhyme; the link between them is the thesis.",
+    "case_files": "3-4 self-contained real cases, each adding one piece to a single explanation.",
+    "letter_to_viewer": "Direct second-person walk through one life or decision, stage by stage."
+  },
+  "ending": {
+    "thesis_card": "One sentence on a card. The original ending; now just one option.",
+    "return_to_opening": "Replay the first image; the viewer now reads it differently.",
+    "open_question": "End on the question the evidence cannot settle. No answer card.",
+    "character_choice": "The person we followed finally decides. Cut on the action.",
+    "practical_list": "Two or three things to do or watch for, drawn as objects, not a bullet card.",
+    "one_number_changed": "Bring back a number from the start with its new meaning.",
+    "quiet_image": "Narration stops, one moving image holds for 3-5 s with sound only.",
+    "narrator_verdict": "The narrator says plainly what they think and what would change their mind.",
+    "next_domino": "Show the first sign of what comes next and stop there.",
+    "counterpoint": "Give the best objection to the video's own argument and answer it honestly.",
+    "what_would_it_take": "Show what would have to be true for the outcome to be different."
+  },
+  "transition": {
+    "whip": "11-frame rotational whip-zoom. Fast and energetic.",
+    "slide": "Sideways glide with blur. Moves through places or steps.",
+    "rise": "Vertical glide with blur. Up or down levels, layers and time.",
+    "zoom_through": "Push into the frame and land in the next scene.",
+    "pull_back": "Start tight, reveal the wider picture.",
+    "dip": "Short dip to dark. Time passing, change of tone.",
+    "iris": "Circle closes and opens. Playful, archival, spotlight.",
+    "wipe": "Clean edge wipe. Comparisons, maps, documents.",
+    "cut": "Hard cuts only. Lead choice for calm, dry or tense videos."
+  },
+  "emphasis": {
+    "bar": "White word on a coloured bar with a shake. The original red slam; now just one option.",
+    "marker": "Dark word, highlighter swipes behind it. No shake.",
+    "plain": "Big white word rises softly. No box, no shake.",
+    "tag": "White label drops in slightly tilted.",
+    "underline": "White word, a line draws under it.",
+    "band": "Full-width dark band slides across with the word inside.",
+    "typed": "Word types on, on a dark card.",
+    "block": "Accent-coloured word on a dark block, scales in without a shake.",
+    "none": "No word slams at all. Emphasis comes from acting, camera, sound or silence."
+  },
+  "palette": {
+    "daylight": "Editorial Daylight (STYLE_BIBLE 2). Bright, neutral.",
+    "tension": "Geopolitics / Tension (STYLE_BIBLE 2). Dusk blue, ember.",
+    "cosmic": "Space / Cosmic (STYLE_BIBLE 2). Indigo and gold.",
+    "archive": "Paper cream #f3e6c8, sepia #a8743f, ink #2d2a26, brick #a63d2f, olive #6f7542.",
+    "warm_home": "Peach #f7d9c4, terracotta #d9825b, plum #5a3a55, sage #8fa98a, cream #fff6ea.",
+    "clean_tech": "Ice #e8f1f5, cobalt #2457d6, mint #38c6a3, graphite #22303c, coral #ff7a59.",
+    "field_map": "Sand #e6d5ac, forest #2f5d50, river #4f8fa8, rust #b5532d, night #1f2a33.",
+    "night_city": "Navy #14213d, window gold #fca311, steel #6c8ead, brick #9b3d3d, fog #d9dee7."
+  },
+  "title_style": {
+    "consequence": "What it leads to, with a number if there is one.",
+    "what_if": "A scenario question.",
+    "why_quietly": "Why X is happening without notice.",
+    "plain_question": "The question a normal person would ask.",
+    "named_story": "A specific person, place, object or date.",
+    "disagreement": "States the common view and disagrees with it.",
+    "mechanism": "How X really works.",
+    "comparison": "X versus Y, or two places or times.",
+    "short_noun": "Two to four words, named like a film.",
+    "first_person": "The narrator's own finding or change of mind."
+  },
+  "thumb_style": {
+    "face": "One face, one emotion, one object.",
+    "number": "One giant number.",
+    "split": "Two halves in contrast.",
+    "object": "One object, huge, on a clean background, few or no words.",
+    "map": "A map or diagram with one highlighted area.",
+    "scene": "A full story moment with no text.",
+    "document": "A close-up of a document with one marked line.",
+    "question": "A short question beside the subject."
+  },
+  "desc_open": {
+    "stakes": "Start with what is at risk for the viewer.",
+    "question": "Start with the question the video answers.",
+    "scene": "Start with one line from the story.",
+    "finding": "Start with the most surprising finding.",
+    "opinion": "Start with the narrator's view.",
+    "origin": "Start with why this video was made.",
+    "contrast": "Start with two facts that clash."
+  }
+}

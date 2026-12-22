@@ -55,6 +55,9 @@ Need a set or prop the library lacks? Add it to `sets.js`/`props.js` in the **sk
 - Look: every shot is graded (light sets dimmed + saturated, dark sets lifted) and a faint vignette sits above the
   shots, so the raw editorial palette lands in the Lum/Sat targets. Override with top-level
   `"look": {"grade": "<css filter>", "grade_dark": "...", "vignette": 0.1}`, or per shot `"grade": false | "<filter>"`.
+- Per-video style (VARIETY_ENGINE §5): `"look": {"transition": "slide", "emphasis": "marker", "accent": "#2457d6"}`,
+  `"music": {"bpm": 84, "prog": "em_c_g_d", "tone": "warm", "transpose": -2}` (tone pulse | warm | sparse; progs in
+  make_audio.py) and `"voice_pace": "calm"`. On a shot, `"transIn": true` uses the lead transition, or name another style.
 - `kind`: `"map"` or `"action"` turns the textured sun-ray glow off for that shot (also automatic in chapters with
   `pace: "action"`). Glows belong to explainer/icon beats, never to maps or action beats. `setOpts.rays: true` forces it on.
 - `js` runs inside the shot's script with `tl` (timeline, local seconds) and `cam` (camera layer element); `$S` is replaced
@@ -77,7 +80,8 @@ Need a set or prop the library lacks? Add it to `sets.js`/`props.js` in the **sk
 ]
 ```
 Icons: calendar, pin, person, clock, count, money, chart, none. Pills stack automatically (slot = first free slot among
-pills still on screen). Slams and stamps automatically shake the shot under them and get SFX.
+pills still on screen). A slam takes `"style"` to override `look.emphasis`. `bar` slams and
+stamps shake the shot under them; every style gets its own SFX (`plain` is silent).
 
 ## 4. Build loop
 ```bash

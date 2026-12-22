@@ -18,6 +18,7 @@ Use in §6 after `qa_long.py` passes.
 > background jobs. At most 20 tool calls.
 > Inspect `out/qa/report.md` and 3 contact sheets `out/qa/sheet_*.jpg` (hook, middle, end); open at most 2 full frames.
 > Score /10: hook strength (first 30 s visuals), storytelling clarity (visual metaphors act out the narration), edit
-> rhythm (cuts, whips, punch-ins), characters & expressions, overlays & captions (anatomy per style bible), colour &
+> rhythm (cuts, transitions, punch-ins), characters & expressions, overlays & captions (anatomy per style bible), colour &
 > continuity, data visuals, audio/sync (from the report).
+> Also say whether the hook, transitions, emphasis and ending match `variety.json`, and name any moment that feels templated.
 > List the top 5-8 defects with timecodes and measurable fixes. <= 250 words. First line: `OVERALL: X.X/10`.

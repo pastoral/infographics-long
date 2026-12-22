@@ -14,7 +14,9 @@ Writes:
 Design rules encoded here (see references/STYLE_BIBLE.md §4 and EDIT_GRAMMAR.md):
 - every shot = .whip > .shake > .cam layers; the cam ALWAYS creeps (default push 1.00 -> 1.08 + 30 px drift if no cam given); sets carry ambient motion
 - whipIn on a shot auto-adds whipOut on the previous shot (5 f out + 6 f in = 11 f = 0.37 s)
-- slams and stamps add a 4-frame shake to the shot under them
+- "transIn": true | "<style>" on a shot uses look.transition (or that style) instead of the whip; styles: TRANSITIONS below
+- slams take "style" (or look.emphasis; EMPHASIS below) and the colour look.accent; "bar" is the default
+- "bar" slams and stamps add a 4-frame shake to the shot under them; the other emphasis styles do not
 - captions sit at bottom 106 px while a FACT SOURCE item is visible, 58 px otherwise
 """
 import html
@@ -35,6 +37,8 @@ GRADE = "brightness(0.94) saturate(1.45) contrast(1.12)"          # light editor
 GRADE_DARK = "brightness(1.37) saturate(1.05) contrast(1.08)"     # dark sets: textured, data_center, vault, night
 DARK_SETS = {"textured", "data_center", "vault"}
 VIGNETTE = 0.1
+TRANSITIONS = {"whip", "slide", "rise", "zoom_through", "pull_back", "dip", "iris", "wipe", "cut"}
+EMPHASIS = {"bar", "marker", "plain", "tag", "underline", "band", "typed", "block"}
 NO_GLOW_KINDS = {"map", "action"}
 MOTION = 1.5   # multiplies every shot's creep delta (zoom and pan); storyboard "look": {"motion": x} or per shot "motion"
 
@@ -164,10 +168,11 @@ def shot_html(shot, prev_whip_out, words, palette):
         else:
             end = pu.get("end", {k: (v * 1.03 if k == "s" else v) for k, v in tgt.items()})
             js.append(f"IL.Cam.creep(tl, '#{sid}-cam', {loc(pu['t'])}, {r3(pu.get('dur', t1 - pu['t']))}, {js_val(tgt)}, {js_val(end)});")
-    if shot.get("whipIn"):
-        js.append(f"IL.Cam.whipIn(tl, '#{sid}-whip', 0);")
+    tin = shot.get("_tin")
+    if tin:
+        js.append(f"IL.Cam.whipIn(tl, '#{sid}-whip', 0);" if tin == "whip" else f"IL.Cam.transIn(tl, '#{sid}-whip', 0, '{tin}');")
     if prev_whip_out:
-        js.append(f"IL.Cam.whipOut(tl, '#{sid}-whip', {r3(dur)});")
+        js.append(f"IL.Cam.whipOut(tl, '#{sid}-whip', {r3(dur)});" if prev_whip_out == "whip" else f"IL.Cam.transOut(tl, '#{sid}-whip', {r3(dur)}, '{prev_whip_out}');")
     for st in shot.get("shakes", []):
         js.append(f"IL.Cam.shake(tl, '#{sid}-shake', {loc(st)});")
     if shot.get("ambient", True):  # set drift, smoke, LEDs
@@ -219,8 +224,15 @@ OV_CSS = """
 #root .name .nm { font-size: 27px; font-weight: 700; line-height: 1.15; }
 #root .bio { position: absolute; background: #fff; border: 1.5px solid #e2e8ee; border-radius: 12px; padding: 16px 24px; box-shadow: 0 6px 18px rgba(22,20,47,.16); color: #21243c; font-size: 23px; font-weight: 600; line-height: 1.45; }
 #root .slam { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
-#root .slam span { background: #e52521; color: #fff; font-weight: 900; text-transform: uppercase; padding: 6px 40px 10px; border-radius: 10px; line-height: 1; letter-spacing: -1px; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
-#root .stamp { position: absolute; border: 7px solid #e52521; color: #e52521; font-weight: 900; text-transform: uppercase; font-size: 96px; padding: 4px 34px; border-radius: 14px; background: rgba(255,255,255,.9); line-height: 1.05; }
+#root .slam > span { background: var(--acc); color: #fff; font-weight: 900; text-transform: uppercase; padding: 6px 40px 10px; border-radius: 10px; line-height: 1; letter-spacing: -1px; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+#root .slam.marker > span { color: #16142f; box-shadow: none; border-radius: 4px; background: linear-gradient(#ffe047, #ffe047) 0 50% / 100% 100% no-repeat; }
+#root .slam.plain > span, #root .slam.underline > span { position: relative; background: none; box-shadow: none; text-shadow: 0 0 6px rgba(14,14,34,.95), 0 4px 14px rgba(14,14,34,.85), 0 10px 46px rgba(14,14,34,.8); }
+#root .slam.underline > span i { position: absolute; left: 40px; right: 40px; bottom: -14px; height: 14px; border-radius: 7px; background: var(--acc); transform-origin: 0 50%; }
+#root .slam.tag > span { background: #fff; color: #16142f; border-radius: 8px; border-bottom: 12px solid var(--acc); }
+#root .slam.band > span { width: 100%; text-align: center; border-radius: 0; background: rgba(20,20,43,.94); border-top: 8px solid var(--acc); border-bottom: 8px solid var(--acc); padding: 26px 40px 30px; }
+#root .slam.typed > span { background: #1a1d26; text-transform: none; letter-spacing: 0; border-radius: 8px; font-weight: 700; }
+#root .slam.block > span { background: #14142b; color: #fff; border-left: 22px solid var(--acc); border-radius: 0; }
+#root .stamp { position: absolute; border: 7px solid var(--acc); color: var(--acc); font-weight: 900; text-transform: uppercase; font-size: 96px; padding: 4px 34px; border-radius: 14px; background: rgba(255,255,255,.9); line-height: 1.05; }
 #root .bubble { position: absolute; background: #fff; border: 2px solid #d5dfe8; border-radius: 20px; padding: 22px 30px; color: #21243c; font-weight: 700; font-size: 36px; line-height: 1.22; max-width: 640px; box-shadow: 0 10px 30px rgba(22,20,47,.14); }
 #root .bubble b { color: #e52521; font-weight: 800; }
 #root .bubble .tail { position: absolute; bottom: -22px; width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 24px solid #fff; }
@@ -249,7 +261,8 @@ def hl(text, words):
     return out
 
 
-def overlays_html(items, channel, total):
+def overlays_html(items, channel, total, wm_img=None, look=None):
+    look = look or {}
     body, js, shakes = [], [], []
     pills = sorted([i for i in items if i["type"] in ("pill", "day")], key=lambda i: i["t0"])
     for i, p in enumerate(pills):
@@ -278,6 +291,26 @@ def overlays_html(items, channel, total):
             js.append(f"tl.fromTo('#{inner_id}', {{x: -40, opacity: 0}}, {{x: 0, opacity: 1, duration: 0.3, ease: 'power3.out', immediateRender: true}}, {t0});")
         elif ty == "slam":
             size = it.get("size", 140)
+            em = it.get("style", look.get("emphasis", "bar"))
+            if em not in EMPHASIS:
+                sys.exit(f"overlay slam '{it['text']}' at {t0} s: emphasis '{em}' is not one of {sorted(EMPHASIS)} (for 'none', remove the slam)")
+            if em != "bar":
+                line = f'<i id="{inner_id}-u"></i>' if em == "underline" else ""
+                body.append(f'<div {clip} style="position:absolute;inset:0"><div class="slam {em}" style="top:{it.get("y", 400)}px"><span id="{inner_id}" style="font-size:{size}px">{E(it["text"])}{line}</span></div></div>')
+                a, b, dd, ez = {
+                    "marker": ("backgroundSize: '0% 100%', opacity: 0.999", "backgroundSize: '100% 100%', opacity: 1", 0.36, "power2.inOut"),
+                    "plain": ("y: 46, opacity: 0", "y: 0, opacity: 1", 0.5, "power3.out"),
+                    "underline": ("y: 24, opacity: 0", "y: 0, opacity: 1", 0.3, "power3.out"),
+                    "tag": ("y: -150, rotation: -9, opacity: 0", "y: 0, rotation: -3, opacity: 1", 0.42, "back.out(1.4)"),
+                    "band": ("x: -1920", "x: 0", 0.34, "power3.out"),
+                    "typed": ("clipPath: 'inset(0% 100% 0% 0%)'", "clipPath: 'inset(0% 0% 0% 0%)'", 0.05 * max(6, len(it["text"])), f"steps({max(2, len(it['text']))})"),
+                    "block": ("scale: 0.86, opacity: 0", "scale: 1, opacity: 1", 0.26, "power3.out"),
+                }[em]
+                js.append(f"tl.fromTo('#{inner_id}', {{{a}}}, {{{b}, duration: {r3(dd)}, ease: '{ez}', immediateRender: true}}, {t0});")
+                if line:
+                    js.append(f"tl.fromTo('#{inner_id}-u', {{scaleX: 0}}, {{scaleX: 1, duration: 0.35, ease: 'power2.inOut', immediateRender: true}}, {r3(t0 + 0.22)});")
+                js.append(f"tl.to('#{inner_id}', {{opacity: 0, duration: 0.15}}, {r3(max(t0 + 0.3, t1 - 0.15))});")
+                continue
             body.append(f'<div {clip} style="position:absolute;inset:0"><div class="slam" style="top:{it.get("y", 400)}px"><span id="{inner_id}" style="font-size:{size}px">{E(it["text"])}</span></div></div>')
             js.append(f"tl.fromTo('#{inner_id}', {{scale: 2.2, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(1.5)', immediateRender: true}}, {t0});")
             shakes.append(t0 + 0.2)
@@ -309,11 +342,15 @@ def overlays_html(items, channel, total):
             js.append(f"tl.to('#{inner_id}', {{opacity: 0, duration: 0.15}}, {r3(max(t0 + 0.3, t1 - 0.15))});")
     # watermark (always on, the user's own channel)
     ch = channel or "Channel"
-    body.append(f'<div id="wm" class="clip" data-start="0" data-duration="{r3(total)}" data-track-index="9" style="position:absolute;inset:0"><div class="wm"><i>{E(ch[:1].upper())}</i><span>{E(ch)}</span></div></div>')
+    if wm_img:  # the channel's own branding image (logo + name pill), sized by storyboard "watermark": {"img", "h"}
+        body.append(f'<div id="wm" class="clip" data-start="0" data-duration="{r3(total)}" data-track-index="9" style="position:absolute;inset:0">'
+                    f'<img src="{E(wm_img["img"])}" alt="" style="position:absolute;left:{wm_img.get("left", 28)}px;bottom:{wm_img.get("bottom", 26)}px;height:{wm_img.get("h", 46)}px;width:auto;opacity:{wm_img.get("opacity", 1)}"></div>')
+    else:
+        body.append(f'<div id="wm" class="clip" data-start="0" data-duration="{r3(total)}" data-track-index="9" style="position:absolute;inset:0"><div class="wm"><i>{E(ch[:1].upper())}</i><span>{E(ch)}</span></div></div>')
     js.append(f"tl.set({{}}, {{}}, {r3(total)});")
     script = "\n      ".join(js)
     return f"""<template>
-  <style>{OV_CSS}</style>
+  <style>{OV_CSS}#root {{ --acc: {look.get('accent', '#e52521')}; }}</style>
   <div id="root" data-composition-id="overlays" data-width="1920" data-height="1080" data-layout-allow-overlap>
     {''.join(body)}
   </div>
@@ -344,7 +381,20 @@ def norm(w):
     return re.sub(r"[^\w%$'.-]", "", w.lower()).strip(".")
 
 
+def merge_subwords(words):
+    """Glue tokenizer continuations (no leading space: '%', ',000', '.7.', '-year') onto the previous word, so captions
+    read '78%', '$370,000', '2.7.', '65-year-old' instead of '78 %', '$370 ,000'. words.json itself is never changed."""
+    out = []
+    for w in words:
+        if out and not w["w"].startswith(" ") and w["w"].strip():
+            out[-1] = {**out[-1], "w": out[-1]["w"] + w["w"], "e": w["e"]}
+        else:
+            out.append(dict(w))
+    return out
+
+
 def cues_from_words(words, max_words=4, max_chars=26):
+    words = merge_subwords(words)
     cues, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)
@@ -415,12 +465,19 @@ def main():
     total = float(sb.get("duration", shots[-1]["t1"]))
     if rng:
         total = min(total, rng[1])
-    # whipOut flags
+    # transition styles: whipIn = whip; transIn = true (look.transition) or a style name
+    lead = sb.get("look", {}).get("transition", "whip")
+    for s in shots:
+        ti = "whip" if s.get("whipIn") else s.get("transIn")
+        ti = lead if ti is True else ti
+        if ti and ti not in TRANSITIONS:
+            sys.exit(f"shot {s['id']}: transition '{ti}' is not one of {sorted(TRANSITIONS)}")
+        s["_tin"] = None if ti == "cut" else ti
     whip_out = {s["id"]: False for s in shots}
     for a, b in zip(shots, shots[1:]):
-        if b.get("whipIn"):
-            whip_out[a["id"]] = True
-    ov_html, shakes = overlays_html([o for o in ovs if not rng or (o["t0"] < rng[1] and o["t1"] > rng[0])], sb.get("channel"), total)
+        if b.get("_tin"):
+            whip_out[a["id"]] = b["_tin"]
+    ov_html, shakes = overlays_html([o for o in ovs if not rng or (o["t0"] < rng[1] and o["t1"] > rng[0])], sb.get("channel"), total, sb.get("watermark"), sb.get("look"))
     for t in shakes:  # slam/stamp shake goes to the shot under it
         for s in shots:
             if s["t0"] <= t < s["t1"]:

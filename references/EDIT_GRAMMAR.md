@@ -3,11 +3,13 @@
 How a beat sheet becomes a shot list (`storyboard.json`) and how shots move. 30 fps throughout.
 
 ## 1. Cut rate by section (shots, not overlays, count as cuts)
+Set each chapter's `pace` from the story. Section names below are examples, not a required order.
 | Section | Cuts/min | Typical shot length |
 |---|---|---|
 | Hook vignettes | 16-24 | 2.0-3.5 s |
 | Explaining (Act 1-2) | 10-13 | 4-7 s (one shot per sentence, a punch-in inside long sentences) |
 | Escalation / action / geo (Act 3) | 14-16 | 3-5 s |
+| Calm (`"pace": "calm"`: psychology, history, quiet hooks) | 5-9 | 7-12 s with real movement inside the shot |
 | Climax / reflection (Act 4) | 8-10 | 6-8 s, slower moves |
 | Outro recap | 18-24 | 2-3 s |
 A punch-in (instant 1.3-1.6x reframe on the same set) counts as a cut and is the cheapest way to hit the rate.
@@ -27,8 +29,11 @@ A punch-in (instant 1.3-1.6x reframe on the same set) counts as a cut and is the
 | Chapter card | act/chapter openers | blur the previous frame, card pops |
 
 ## 3. Transitions (choose by what changes)
+**One lead style per video, different from the last video** (`look.transition`: whip, slide, rise, zoom_through, pull_back, dip,
+iris, wipe or cut). Mark a shot `"transIn": true` for the lead style or `"transIn": "dip"` for another; at most 3 styles in total.
+`"whipIn": true` still means the whip. The numbered list explains when a move helps; where it says whip, read "the lead style".
 1. **Hard cut** — same scene family, same place, or punch-in. Default.
-2. **11-frame rotational whip-zoom + blur (0.37 s)** — between scene families or places: outgoing 5 f
+2. **11-frame rotational whip-zoom + blur (0.37 s)** — when `whip` is chosen, between scene families or places: outgoing 5 f
    (`rotate -13deg, scale 1.45, blur 18px`, `power3.in`) + incoming 6 f (`+11deg, scale 1.38, blur 16px → 0`,
    `power4.out`) + whoosh SFX. `Cam.whipOut(tl, sel, tEnd)` / `Cam.whipIn(tl, sel, tStart)`.
 3. **Push-through** — camera keeps pushing into an object (screen, window, vault) and the next scene starts inside it

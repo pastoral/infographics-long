@@ -3,6 +3,10 @@
 Measured on two 15-22 min reference episodes (study only) and set by the user. Every value here is a default the
 templates already use; change it in the project's `theme.css` variables, never by hand in a scene.
 
+**Brand core (same in every video):** flat illustrated look, captions, watermark, source bar, type family.
+**Changes every video:** palette, lead transition, emphasis style and accent, which overlays appear, pace, music, ending
+(`VARIETY_ENGINE.md`). Overlays in §4 are a toolbox: use the few a story needs, not all of them.
+
 ## 1. Core telemetry
 | Metric | Target | How it is held |
 |---|---|---|
@@ -12,7 +16,7 @@ templates already use; change it in the project's `theme.css` variables, never b
 | Held frames | 0.85-1.7 % | `Cam.creep` on every shot; idle sway on characters |
 | Lum / Sat | Lum 106-165, Sat 92-140 (0-255) | palette + the generator's look layer (per-shot grade: light sets `brightness(.94) saturate(1.45) contrast(1.12)`, dark sets lifted `brightness(1.37) contrast(1.08)`; the user asked for +12 % brightness, so light shots may read 165-200); `look_check.py` |
 | Vignette ratio | 0.93-1.01 (minimal) | static slate vignette at 0.10 (corners/centre stays ~0.95); override with storyboard `look` |
-| Transitions | **11-frame (0.37 s) rotational whip-zoom + blur** | `Cam.whipOut` (5 f) + `Cam.whipIn` (6 f) |
+| Transitions | lead style from `look.transition` (5-16 f) | `Cam.transOut` + `Cam.transIn`; `whip` = 5 f + 6 f |
 | VO pacing | 166-183 WPM (175-210 WPM in 0-30 s hook) | script word budget; Kokoro speed |
 | Audio | -14 LUFS, <= -1 dBTP | `templates/audio/make_audio.py` |
 
@@ -29,6 +33,13 @@ median Lum 151 / Sat 99; episode B 12.1 cuts/min, hook ~185 WPM, median Lum 113 
 **Geopolitics / Tension:** `#372c3b`, `#151325`, `#5f8ea3`, `#dcb07e`, `#bf4a26`
 
 **Space / Cosmic threat:** `#190e2d`, `#221b3e`, `#2f326e`, `#5c7bbb`, `#d6b955`, `#b74929`
+
+**Archive** (history): cream `#f3e6c8`, sepia `#a8743f`, ink `#2d2a26`, brick `#a63d2f`, olive `#6f7542`
+**Warm home** (psychology, social issues, housing): peach `#f7d9c4`, terracotta `#d9825b`, plum `#5a3a55`, sage `#8fa98a`, cream `#fff6ea`
+**Clean tech** (AI, software): ice `#e8f1f5`, cobalt `#2457d6`, mint `#38c6a3`, graphite `#22303c`, coral `#ff7a59`
+**Field map** (geography, war, trade): sand `#e6d5ac`, forest `#2f5d50`, river `#4f8fa8`, rust `#b5532d`, night `#1f2a33`
+**Night city** (cities, crime, markets): navy `#14213d`, gold `#fca311`, steel `#6c8ead`, brick `#9b3d3d`, fog `#d9dee7`
+The Lum/Sat targets were measured on daylight videos. For the darker or softer palettes, set `look.grade` and judge the frames.
 
 **Deep void & neon accents** (3D hero beats, cyber/AI scenes only, never a whole act):
 Deep void `#07060d`, `#0a0d1c`, `#131b36` · Neon cyan `#1ee3ff` · Magenta `#ff2a85` · Violet `#7b2fff` · Amber `#ff9d00`
@@ -59,14 +70,15 @@ tones vary across the cast (`#f0c4a0` … `#8d5a3b`); 2-tone shading = base + on
 4. **Bio card:** same card, up to 4 bullets 22 px (age, job, one fact, one fact), shown 2.5 s+ next to the character.
 5. **FACT SOURCE bar (only while a cited fact is on screen):** split pill bottom-centre (`bottom: 34px`), `#1a1d26`
    left (`FACT SOURCE:` 18 px 700 white) + `#ffffff` right (domain 18 px 700 `#21243c`), 8 px radius; slides up 0.25 s.
-6. **Hook kinetic word slam (0-10 s, and act openers):** giant 100-164 px uppercase 900 sans inside an `#e52521` red bar
+6. **Word slam (optional, at most 1 per 45 s).** `look.emphasis` sets the style (bar, marker, plain, tag, underline, band,
+   typed, block) and `look.accent` the colour. The original `bar` style: giant 100-164 px uppercase 900 sans inside an `#e52521` red bar
    (`NOT AT 65`, `IS DEAD`) with `back.out(1.5)` scale-in (0.32 s) + 4-frame micro camera shake.
 7. **Chapter card:** dark slate rounded card (`#3b4a5a` → `#2a3644`, 3 px `#ffffff` inner border, radius 18 px) with
    2-line uppercase 900 white text (44 px) over the blurred previous scene ("IT ALL STARTED WITH / A SINGLE AUCTION").
 8. **Quote speech bubble:** white rounded card (`border-radius: 20px`, `2px solid #d5dfe8`), bold dark `#21243c` text
    (34-40 px), key phrase highlighted in `#e52521`, tail pointing at the speaker's mouth, pops on the first word.
 9. **Number slam:** 140-220 px 900 white digits on an abstract backdrop, counts up over 0.6-1.0 s, ends on the spoken word.
-10. **Verdict stamp:** rotated -8°, 6 px red border, red 900 uppercase (`BANKRUPT`, `SOLD OUT`) with shake.
+10. **Verdict stamp (optional, not in consecutive videos):** rotated -8°, 6 px red border, red 900 uppercase (`BANKRUPT`, `SOLD OUT`) with shake.
 11. **Remotion data charts & graphs:** used wherever data, trends, ratios or financial comparisons appear — rendered
     via `templates/remotion-chart/` and mounted cleanly as `<video class="clip" muted>` inside HyperFrames, on a white
     card (radius 18, soft shadow) over a dimmed scene or full-bleed on an abstract backdrop.

@@ -1,52 +1,54 @@
 # Publish kit: <title> (<mm:ss>, 1920x1080)
 
-Video: `out/<slug>_final.mp4` · Thumbnails: `thumbs/thumb_A_face.jpg`, `thumb_B_number.jpg`, `thumb_C_split.jpg` (1280x720)
+Video: `out/<slug>_final.mp4` · Thumbnails: `thumbs/<files>` (1280x720)
 
 <!-- How to fill this (delete this block when done):
-- Title: <= 60 chars, the consequence/verdict first, one number if the story has one, curiosity gap, never clickbait that the
-  video does not pay off. Title and thumbnail say DIFFERENT things (thumbnail = emotion/number, title = the claim).
-- Description: first 2 lines are the hook (they show above "more"); then chapters (must start at 0:00, >= 3 chapters,
-  each >= 10 s) from storyboard.json chapters; then sources from SCRIPT.md; then a disclosure line.
-- Disclose: "Scenario is a dramatised illustration; characters are fictional composites" when a POV character is used,
-  and YouTube's "altered or synthetic content" toggle when the voice is TTS/AI.
-- Tags: 10-15, broad -> specific; no misleading tags. Hashtags: 3 max (shown above the title).
+- Keep the section headings (## Titles, ## Description ...): variety_check.py reads them. Everything else is yours to shape.
+- Look at the last videos first: `variety_check.py list` and the titles in _video_log.json. Do not reuse their wording or layout.
+- Titles: 4 options in 4 different title styles (variety_menu.json). <= 60 chars. No promise the video does not keep.
+- Thumbnail and title say different things. Change style, crop, accent and word position from the last video.
+- Description: write it fresh. Open in the chosen `desc_open` style, 2-4 short paragraphs about THIS video in our own voice.
+  Include our angle in one sentence. Say "educational" 2-3 times in natural sentences, worded differently each video.
+  Finance: add that it is educational, not financial advice. Psychology and health: not a substitute for professional help.
+- CHAPTERS start at 0:00, at least 3, each >= 10 s. Chapter titles come from the story, not "Hook" or "Act 1".
+- SOURCES: every source used, with a link and date. Credit CC BY music here too.
+- Disclosure: say when characters or scenarios are fictional. Turn on YouTube's altered-content setting for a realistic
+  AI voice or realistic AI scenes.
+- Tags 10-15, no misleading ones. Hashtags 3 at most.
 - Never upload or post: hand this file to the user.
 -->
 
-## Titles (pick one; A recommended)
-- **A. <verdict / consequence with a number>**
-- B. <"What if …" scenario>
-- C. <"Why … is quietly …">
-- D. <question>
+## Titles (pick one; first is recommended)
+- <title in style 1>
+- <title in style 2>
+- <title in style 3>
+- <title in style 4>
 
-Why A: <one line on the curiosity gap and who it is for>.
-
-## Thumbnail pairing
-- With title A use **thumb_<X>** — <why it complements rather than repeats the title>.
+## Why this title
+<Who it is for, the open question, and which thumbnail goes with it.>
 
 ## Description
-<Hook line 1: the stakes in one sentence.>
-<Hook line 2: the open question the video answers.>
+<Opening in the chosen style.>
+
+<What this video looks at and our angle.>
 
 CHAPTERS
-0:00 <Hook title>
-<m:ss> <Chapter 2 title>
-...
+0:00 <first chapter>
+<m:ss> <next chapter>
 
 SOURCES
-- <claim> — <source>, <url>, <date>
-...
+- <claim>: <source>, <url>, <date>
 
-<Disclosure: dramatised scenario / fictional composite characters / AI voice where applicable.>
+<Disclosure and, where needed, the not-advice line.>
 
 ## Tags
-<tag1>, <tag2>, ...
+<tag1>, <tag2>
 
 ## Hashtags
-#<topic> #<niche> #<format>
+#<topic> #<subject>
 
 ## Pinned comment
-<A question that invites a stance ("Would you sell your bonds tonight?") + one line teasing the next video.>
+<A real question about this story. Vary its form: ask for an experience, a prediction, a disagreement or a missing example.>
 
 ## End screen / next video
-<Which existing or planned video the outro line bridges into.>
+<The next video that genuinely follows from this one.>

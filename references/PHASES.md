@@ -2,18 +2,21 @@
 
 Project folder (default `E:\Projects\Claude Projects\YT\Long\<slug>\`, or where the user says):
 ```
-SCRIPT.md  HANDOFF.md  storyboard.json  overlays.json  captions.json  charts.json  thumbs.json  publish.md
+variety.json  SCRIPT.md  HANDOFF.md  storyboard.json  overlays.json  captions.json  charts.json  thumbs.json  publish.md
 voice/ (narration.json, voice.wav, words.json)   assets/ (js, audio, charts, hero, flow)   compositions/ (generated)
 audio/ (stems, cues.md)   out/ (chapters, qa, final)   thumbs/
 ```
 Each phase ends by updating `HANDOFF.md` (< 40 lines: topic, stack, duration, chapter table, what is done, next step,
 open issues) and starting the next phase in a fresh session (SKILL.md "Phase isolation").
 
-## §1 Story & script (read STORY_ENGINE.md)
+## §1 Story & script (read VARIETY_ENGINE.md, then STORY_ENGINE.md)
+0. `variety_check.py options` shows which hooks, structures and endings are free.
 1. Research: 15-40 real, dated facts with sources (web search). Put them in the `SCRIPT.md` sources table first.
-2. Outline: hook + 4 acts + outro, chapter list (8-10 × 60-90 s) with titles, Act-1 mode, POV character(s).
+   Save the text of any article or transcript used as `sources/<name>.txt`; the checker compares our script with it.
+2. Angle gate (VARIETY_ENGINE §3): offer 3 original angles, record the user's choice in `variety.json`, pass
+   `variety_check.py check . --stage plan`. Then outline: chosen hook, structure and ending, 6-10 chapters with titles, cast.
 3. Beat sheet (STORY_ENGINE §7). **User approves outline + beat sheet**, then write the full narration (word budget
-   ≈ 175 × minutes). Second approval of the narration, then "just do it".
+   ≈ 175 × minutes). Pass `check . --stage script`. Second approval of the narration, then "just do it".
 
 ## §2 Voice & timing
 1. User VO: convert to `voice/voice.wav` (48 kHz mono). TTS: write `voice/narration.json` (one entry per sentence; hook
@@ -25,9 +28,10 @@ open issues) and starting the next phase in a fresh session (SKILL.md "Phase iso
 ## §3 Storyboard (read EDIT_GRAMMAR.md)
 1. One shot per sentence or clause; set `t0` 0-3 frames before the first word of the line it illustrates.
 2. Hit the cut-rate table per chapter (hook 16-24/min, explaining 10-13, action/geo 14-16, climax 8-10, outro 18-24);
-   punch-ins count. Whip between scene families (max one per 8-10 s).
+   punch-ins count; these paces are examples, `calm` is 5-9). Use the lead transition between scene families (max one per 8-10 s).
 3. Every abstract line gets a literal visual metaphor; every number gets a pill, number slam or chart.
-4. Write `storyboard.json`, `overlays.json`, `charts.json`. Plan a pattern interrupt every 45-60 s.
+4. Write `storyboard.json`, `overlays.json`, `charts.json`. Set `look.transition`, `look.emphasis`, `look.accent` and
+   `music` from `variety.json`. Plan a change every 45-90 s.
 
 ## §4 Assets
 - Pure Code: build; add any missing set/prop to the library; render charts; bake hero clips (stack_pure_code.md).
@@ -37,9 +41,10 @@ open issues) and starting the next phase in a fresh session (SKILL.md "Phase iso
 
 ## §5 Assembly
 1. `python -I <skill>/scripts/build_project.py .` → `npx hyperframes@0.10.55 check --json` → fix every error.
-2. `python -I <skill>/templates/audio/make_audio.py` (or `--music <licensed.wav>`) → `assets/audio/mix.wav`, rebuild so
+2. `python -I <skill>/templates/audio/make_audio.py` (or `--music <royalty-free.wav> --music-license "<title, author, licence, url>"`) → `assets/audio/mix.wav`, rebuild so
    index.html mounts it.
 3. Snapshot 6-10 moments per chapter, `look_check.py`, Sonnet viewer on the sheet (VIEWER_BRIEFS §1). Max 2 fix rounds.
+4. `variety_check.py check . --stage build` must pass before the full render.
 
 ## §6 Render & QA
 1. Stop any preview. In the background with keep-awake: `python -I <skill>/scripts/render_chapters.py` (resumable; a
@@ -51,6 +56,7 @@ open issues) and starting the next phase in a fresh session (SKILL.md "Phase iso
 
 ## §7 Publish kit
 1. Caption-free frames for thumbnails (captions.json `"enabled": false`, rebuild, snapshot, re-enable).
-2. `python -I <skill>/templates/publish/thumbs.py thumbs.json` → 3 thumbnails + preview.
+2. `python -I <skill>/templates/publish/thumbs.py thumbs.json` → 3 thumbnails + preview (layouts from the chosen `thumb_style`).
 3. Fill `publish.md` from `templates/publish/publish_template.md` (chapters from storyboard.json, sources from SCRIPT.md).
-4. Report to the user: final MP4 path, duration, QA summary, thumbnails, publish.md. Never upload.
+4. `variety_check.py check . --stage publish`, fix every FAIL, then `variety_check.py register .`.
+5. Report to the user: final MP4 path, duration, QA summary, thumbnails, publish.md. Never upload.
